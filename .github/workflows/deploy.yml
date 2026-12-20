@@ -37,16 +37,22 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ap-south-1
 
-      - name: Upload assets (long cache)
+      # Only content-hashed files are safe to cache forever: Vite's assets/ and Next's _next/static/.
+      # Uploaded first so new HTML never points at a file that is not there yet. Old hashed files are kept.
+      - name: Upload hashed assets (long cache)
         run: |
           aws s3 sync dist/ s3://pawanwebtech-production/sites/ui/ \
-            --delete --exclude "*.html" \
+            --exclude "*" \
+            --include "assets/*" --include "*/assets/*" --include "*/_next/static/*" \
             --cache-control "public,max-age=31536000,immutable"
 
-      - name: Upload HTML (no cache)
+      # Everything else has a stable name and changes between deploys (HTML, Next .txt payloads,
+      # logos, favicons, downloads/*.zip), so it is revalidated. --delete removes stale files.
+      - name: Upload everything else (no cache)
         run: |
           aws s3 sync dist/ s3://pawanwebtech-production/sites/ui/ \
-            --exclude "*" --include "*.html" \
+            --delete \
+            --exclude "assets/*" --exclude "*/assets/*" --exclude "*/_next/static/*" \
             --cache-control "no-cache"
 
       - name: Invalidate CloudFront
