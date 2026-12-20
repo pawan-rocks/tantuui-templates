@@ -495,22 +495,13 @@ a.stat-card:focus-visible {
   cursor: pointer;
 }
 
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tui-spacing-3);
+.data-table__footer {
   padding: var(--tui-spacing-3) var(--tui-spacing-5);
   border-top: var(--tui-border-width-1) solid var(--atlas-border);
-  font-size: var(--tui-font-size-sm);
-  color: var(--atlas-text-muted);
 }
 
-.pagination__pages {
-  display: flex;
-  align-items: center;
-  gap: var(--tui-spacing-1);
+@media (max-width: 767px) {
+  .data-table__footer { padding: var(--tui-spacing-3); }
 }
 
 /* ---------- People ---------- */
@@ -603,15 +594,15 @@ body[data-theme="dark"] {
 .mobile-cards {
   display: flex;
   flex-direction: column;
-  gap: var(--tui-spacing-3);
-  padding: var(--tui-spacing-4);
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-3);
 }
 
 .mobile-card {
   display: flex;
   flex-direction: column;
   gap: var(--tui-spacing-2);
-  padding: var(--tui-spacing-4);
+  padding: var(--tui-spacing-3);
   border: var(--tui-border-width-1) solid var(--atlas-border);
   border-radius: var(--tui-radius-lg);
   background: var(--atlas-surface);
@@ -625,6 +616,22 @@ body[data-theme="dark"] {
 .mobile-card:hover {
   border-color: var(--atlas-accent-light);
 }
+
+/* Card generated from table columns (DataTable without a custom mobileCard). */
+.mobile-card--auto { gap: var(--tui-spacing-2); }
+.mobile-card--static { cursor: default; }
+.mobile-card--static:hover { border-color: var(--atlas-border); }
+.mobile-card--auto:focus-visible { outline: var(--tui-border-width-2) solid var(--atlas-accent); outline-offset: var(--tui-border-width-2); }
+.mobile-card--ghost { min-height: var(--tui-spacing-20); cursor: default; background: var(--tui-color-bg-muted); }
+.mobile-card__head { display: flex; align-items: center; gap: var(--tui-spacing-3); min-width: 0; }
+.mobile-card__title { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: var(--tui-leading-snug); }
+.mobile-card__main { font-weight: var(--tui-font-weight-semibold); color: var(--atlas-text); overflow-wrap: anywhere; }
+.mobile-card__sub { font-size: var(--tui-font-size-xs); color: var(--atlas-text-muted); overflow-wrap: anywhere; }
+.mobile-card__fields { display: grid; gap: var(--tui-spacing-1); margin: 0; padding-top: var(--tui-spacing-2); border-top: var(--tui-border-width-1) solid var(--atlas-border); }
+.mobile-card__field { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tui-spacing-4); min-width: 0; }
+.mobile-card__field dt { flex: none; font-size: var(--tui-font-size-xs); color: var(--atlas-text-muted); }
+.mobile-card__field dd { margin: 0; min-width: 0; text-align: right; font-size: var(--tui-font-size-sm); line-height: var(--tui-leading-snug); color: var(--atlas-text); overflow-wrap: anywhere; }
+.mobile-card__actions { display: flex; align-items: center; gap: var(--tui-spacing-1); margin-inline-start: auto; flex: none; align-self: flex-start; margin-block: calc(-1 * var(--tui-spacing-1)); }
 
 /* ---------- Tabs ----------
  * Underline tabs (the pattern used by GitHub, Vercel, Material and Radix for page sections):
@@ -1605,13 +1612,50 @@ a.report-card:hover {
   align-items: start;
 }
 
+/* The calendar library draws its own outer border and rounded corners; inside our card they would double up. */
+.cal-layout__main { display: flex; flex-direction: column; overflow: hidden; }
+.cal-layout__main .tcal { --tcal-outer-border: transparent; border: 0; border-radius: 0; }
+.cal-layout__main .tcal-host { flex: 1; min-height: 0; }
+
+.cal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tui-spacing-2) var(--tui-spacing-5);
+  padding: var(--tui-spacing-3) var(--tui-spacing-5);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+.cal-filters__item { display: inline-flex; align-items: center; gap: var(--tui-spacing-2); }
+.cal-filters__dot { width: var(--tui-spacing-2_5); height: var(--tui-spacing-2_5); border-radius: var(--tui-radius-full); flex: none; }
+
+@media (max-width: 767px) {
+  .cal-filters { flex-wrap: nowrap; overflow-x: auto; padding: var(--tui-spacing-3) var(--tui-spacing-4); scrollbar-width: none; }
+  .cal-filters__item { flex: none; }
+}
+
+.cal-layout > * { min-width: 0; }
+
+@media (max-width: 767px) {
+  /* The mini month duplicates the main calendar on phones; keep "Coming up" only. */
+  .cal-layout__side .cal-layout__nav { display: none; }
+  .cal-layout__side > .card:has(.cal-layout__nav) { display: none; }
+}
+
 .cal-layout__side {
   gap: var(--tui-spacing-4);
 }
 
+/* The side cards clip their content to the rounded corners, and the mini calendar's own fill (hard-coded white in
+ * @tantuui/react) is made transparent so it follows the card surface in every theme and dark mode. */
+.cal-layout__side .card { overflow: hidden; }
+
 .cal-layout__side .cal-layout__nav.tui-calendar {
   display: flex;
   width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 @media (max-width: 1279px) {
@@ -2216,3 +2260,70 @@ body .tui-select--disabled {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* ---------- Bottom sheet (dialogs and drawers on mobile) ---------- */
+.sheet.tui-modal--bottom { border-top-left-radius: var(--tui-radius-2xl); border-top-right-radius: var(--tui-radius-2xl); }
+.sheet.tui-modal--bottom::before { content: ""; display: block; width: var(--tui-spacing-10); height: var(--tui-spacing-1); margin: var(--tui-spacing-2) auto 0; border-radius: var(--tui-radius-full); background: var(--atlas-border); }
+.sheet .tui-modal__footer { padding-bottom: max(var(--tui-spacing-4), env(safe-area-inset-bottom)); }
+
+/* Appearance bottom sheet (mobile) */
+.appearance-sheet { display: flex; flex-direction: column; gap: var(--tui-spacing-5); padding-bottom: var(--tui-spacing-2); }
+.appearance-sheet .menu-panel__section { padding: 0; }
+.appearance-sheet .seg { display: flex; }
+.appearance-sheet .seg__btn { flex: 1; justify-content: center; }
+.appearance-sheet .palettes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- Org tree (mobile) ---------- */
+.org-tree, :where(.org-tree ul) { margin: 0; padding: 0; list-style: none; }
+.org-tree__row { display: flex; align-items: center; gap: var(--tui-spacing-1); min-height: var(--tui-spacing-12); }
+.org-tree__toggle, .org-tree__spacer { flex: none; width: var(--tui-spacing-8); height: var(--tui-spacing-8); }
+.org-tree__toggle {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--tui-radius-md);
+  background: transparent;
+  color: var(--atlas-text-muted);
+  cursor: pointer;
+}
+.org-tree__toggle:hover { background: var(--atlas-accent-subtle); color: var(--atlas-accent); }
+.org-tree__toggle svg { transition: transform var(--tui-duration-fast) var(--tui-ease-in-out); }
+.org-tree__toggle--open svg { transform: rotate(90deg); }
+.org-tree__person {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  flex: 1;
+  min-width: 0;
+  padding: var(--tui-spacing-2) var(--tui-spacing-2);
+  border: var(--tui-border-width-1) solid transparent;
+  border-radius: var(--tui-radius-lg);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.org-tree__person:hover { background: var(--atlas-accent-subtle); }
+.org-tree__person--selected { border-color: var(--atlas-accent); background: var(--atlas-accent-subtle); }
+.org-tree__count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--tui-spacing-6);
+  height: var(--tui-spacing-6);
+  margin-inline-start: auto;
+  padding: 0 var(--tui-spacing-2);
+  border-radius: var(--tui-radius-full);
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text-muted);
+  font-size: var(--tui-font-size-xs);
+  font-weight: var(--tui-font-weight-semibold);
+}
+/* Indented children with a guide line under the parent's chevron. */
+.org-tree__children {
+  margin-inline-start: var(--tui-spacing-4);
+  padding-inline-start: var(--tui-spacing-2);
+  border-inline-start: var(--tui-border-width-2) solid var(--atlas-border);
+}
+@media (prefers-reduced-motion: reduce) { .org-tree__toggle svg { transition: none; } }

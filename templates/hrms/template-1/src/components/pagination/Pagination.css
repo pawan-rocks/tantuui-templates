@@ -1,0 +1,126 @@
+/* Pagination. Tokens only. Component variables follow the --tui-<component>-* convention. */
+.tui-pagination {
+  --tui-pagination-size: var(--tui-spacing-9);
+  --tui-pagination-font-size: var(--tui-font-size-sm);
+  --tui-pagination-gap: var(--tui-spacing-1);
+  --tui-pagination-px: var(--tui-spacing-2);
+  --tui-pagination-accent: var(--tui-color-brand-primary-600);
+  --tui-pagination-accent-hover: var(--tui-color-brand-primary-700);
+  --tui-pagination-accent-soft: var(--tui-color-brand-primary-100);
+  --tui-pagination-accent-strong: var(--tui-color-brand-primary-800);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-3);
+  width: 100%;
+  container: tui-pagination / inline-size;
+  font-family: inherit;
+  font-size: var(--tui-pagination-font-size);
+  color: var(--tui-color-text-secondary);
+}
+
+.tui-pagination--xs { --tui-pagination-size: var(--tui-spacing-6); --tui-pagination-font-size: var(--tui-font-size-xs); --tui-pagination-px: var(--tui-spacing-1); }
+.tui-pagination--sm { --tui-pagination-size: var(--tui-spacing-8); --tui-pagination-font-size: var(--tui-font-size-sm); --tui-pagination-px: var(--tui-spacing-1_5); }
+.tui-pagination--md { --tui-pagination-size: var(--tui-spacing-9); --tui-pagination-font-size: var(--tui-font-size-sm); }
+.tui-pagination--lg { --tui-pagination-size: var(--tui-spacing-10); --tui-pagination-font-size: var(--tui-font-size-md); --tui-pagination-px: var(--tui-spacing-3); }
+.tui-pagination--xl { --tui-pagination-size: var(--tui-spacing-12); --tui-pagination-font-size: var(--tui-font-size-lg); --tui-pagination-px: var(--tui-spacing-4); }
+
+.tui-pagination__summary { min-width: 0; }
+
+.tui-pagination__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-pagination-gap);
+  min-width: 0;
+}
+
+.tui-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-pagination-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tui-pagination__ellipsis {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tui-pagination-size);
+  height: var(--tui-pagination-size);
+  color: var(--tui-color-text-secondary);
+  user-select: none;
+}
+
+.tui-pagination__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tui-spacing-1_5);
+  box-sizing: border-box;
+  min-width: var(--tui-pagination-size);
+  height: var(--tui-pagination-size);
+  padding: 0 var(--tui-pagination-px);
+  border: var(--tui-border-width-1) solid var(--tui-color-border-default);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-surface-default);
+  color: var(--tui-color-text-primary);
+  font: inherit;
+  font-weight: var(--tui-font-weight-medium);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--tui-duration-fast) var(--tui-ease-in-out), border-color var(--tui-duration-fast) var(--tui-ease-in-out), color var(--tui-duration-fast) var(--tui-ease-in-out);
+}
+
+.tui-pagination__btn:hover:not(:disabled) { background: var(--tui-color-bg-muted); }
+.tui-pagination__btn:focus-visible { outline: var(--tui-border-width-2) solid var(--tui-pagination-accent); outline-offset: var(--tui-border-width-2); }
+.tui-pagination__btn:disabled { opacity: var(--tui-opacity-40, 0.4); cursor: not-allowed; }
+.tui-pagination__icon { flex: none; }
+
+/* Page numbers have no border until selected, like the library's plain buttons. */
+.tui-pagination__page { border-color: transparent; background: transparent; }
+.tui-pagination__page:hover:not(:disabled) { background: var(--tui-color-bg-muted); }
+
+/* Selected page: one rule set per variant. */
+.tui-pagination--solid .tui-pagination__page--active,
+.tui-pagination--solid .tui-pagination__page--active:hover:not(:disabled) { background: var(--tui-pagination-accent); border-color: var(--tui-pagination-accent); color: var(--tui-color-white); }
+.tui-pagination--outline .tui-pagination__page--active,
+.tui-pagination--outline .tui-pagination__page--active:hover:not(:disabled) { background: transparent; border-color: var(--tui-pagination-accent); color: var(--tui-pagination-accent); }
+.tui-pagination--soft .tui-pagination__page--active,
+.tui-pagination--soft .tui-pagination__page--active:hover:not(:disabled) { background: var(--tui-pagination-accent-soft); border-color: transparent; color: var(--tui-pagination-accent-strong); }
+.tui-pagination--plain .tui-pagination__page--active,
+.tui-pagination--plain .tui-pagination__page--active:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--tui-pagination-accent); font-weight: var(--tui-font-weight-bold); text-decoration: underline; text-underline-offset: var(--tui-spacing-1); }
+
+/* Labels and the "x / y" status exist for the narrow layout only. */
+.tui-pagination__btn-label { display: none; }
+.tui-pagination__status { display: none; }
+
+.tui-pagination--full { flex-direction: column; align-items: stretch; }
+.tui-pagination--full .tui-pagination__nav { justify-content: space-between; }
+
+/* Narrow layout (container query): summary on top, then Previous | x / y | Next stretched to 100%. */
+@container tui-pagination (max-width: 40rem) {
+  .tui-pagination { flex-direction: column; align-items: stretch; gap: var(--tui-spacing-2); }
+  .tui-pagination__summary { text-align: center; }
+  .tui-pagination__nav { width: 100%; }
+  .tui-pagination__pages,
+  .tui-pagination__btn--first,
+  .tui-pagination__btn--last { display: none; }
+  .tui-pagination__status {
+    display: block;
+    flex: none;
+    min-width: var(--tui-spacing-16);
+    text-align: center;
+    white-space: nowrap;
+    color: var(--tui-color-text-secondary);
+  }
+  .tui-pagination__status strong { color: var(--tui-color-text-primary); font-weight: var(--tui-font-weight-semibold); }
+  .tui-pagination__btn--prev,
+  .tui-pagination__btn--next { flex: 1 1 0; min-width: 0; }
+  .tui-pagination__btn-label { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) { .tui-pagination__btn { transition: none; } }

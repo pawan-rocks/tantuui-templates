@@ -10,7 +10,7 @@ Module location: `templates/hrms/template-1` (served at `/hrms/template-1/`, dow
 **Data source:** Local mock data from `data.ts`
 **Backend/API:** Out of scope
 
-> Packages in use: `@tantuui/react` (components), `@tantuui/tokens` (design tokens, Vite plugin) and `@tantuui/calendar`. Mock data lives in `templates/hrms/template-1/src/data/data.ts`.
+> Packages in use: `@tantuui/react` (components), `@tantuui/tokens` (design tokens, Vite plugin) and `@tantuui/calendar-pro`. Mock data lives in `templates/hrms/template-1/src/data/data.ts`.
 
 ## 1. Design direction
 

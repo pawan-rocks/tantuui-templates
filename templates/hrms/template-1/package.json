@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@tantuui/calendar": "^0.0.3",
+    "@tantuui/calendar-pro": "^0.1.1",
     "@tantuui/react": "^0.0.12",
     "@tantuui/tokens": "^0.0.9",
     "react": "^19.0.0",

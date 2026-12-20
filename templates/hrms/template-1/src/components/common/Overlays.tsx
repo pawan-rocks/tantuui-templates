@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import { Button, Modal, ModalFooter, ModalHeader } from "@tantuui/react";
+import { useMediaQuery } from "../../lib/hooks";
+
+/** Mobile widths: dialogs and drawers become bottom sheets. */
+const SHEET = { placement: "bottom" as const, width: "100%", maxHeight: "90vh", className: "sheet" };
 
 /** Right-side detail drawer built on the TantuUI Modal (placement="right"). */
 export function DetailDrawer({
@@ -12,12 +16,12 @@ export function DetailDrawer({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const isMobile = useMediaQuery("(max-width: 767px)");
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      placement="right"
-      width="min(calc(var(--tui-spacing-96) + var(--tui-spacing-32)), 100vw)"
+      {...(isMobile ? SHEET : { placement: "right" as const, width: "min(calc(var(--tui-spacing-96) + var(--tui-spacing-32)), 100vw)" })}
       header={<ModalHeader title={title} subtitle={subtitle} showCloseIcon onClose={onClose} />}
       footer={footer ? <ModalFooter>{footer}</ModalFooter> : undefined}
     >
@@ -38,12 +42,12 @@ export function Dialog({
   footer?: ReactNode;
   size?: "sm" | "md" | "lg";
 }) {
+  const isMobile = useMediaQuery("(max-width: 767px)");
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      placement="center"
-      size={size}
+      {...(isMobile ? SHEET : { placement: "center" as const, size })}
       header={<ModalHeader title={title} subtitle={subtitle} showCloseIcon onClose={onClose} />}
       footer={footer ? <ModalFooter>{footer}</ModalFooter> : undefined}
     >

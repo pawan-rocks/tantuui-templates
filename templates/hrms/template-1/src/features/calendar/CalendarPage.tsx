@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
-import { Calendar, Checkbox, Text } from "@tantuui/react";
+import { Calendar, Switch, Text } from "@tantuui/react";
 import { PageHeader } from "../../components/common/PageHeader";
 import { DetailDrawer } from "../../components/common/Overlays";
 import { KeyValues } from "../../components/common/Forms";
 import { EmptyState } from "../../components/common/States";
-import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar/react";
-import type { TuiEventColor } from "@tantuui/calendar";
-import "@tantuui/calendar/calendar.css";
+import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar-pro/react";
+import type { TuiEventColor } from "@tantuui/calendar-pro";
+import "@tantuui/calendar-pro/calendar.css";
 import { TODAY } from "../../data/data";
 import { useDemoData } from "../../app/providers/DemoData";
-import { addDays, formatDate, formatShortDate, parseISO, toISO } from "../../lib/format";
+import { useMediaQuery } from "../../lib/hooks";
+import { formatDate, formatShortDate, parseISO, toISO } from "../../lib/format";
 import type { CalendarEvent, EventCategory } from "../../types";
 
 const CATEGORIES: { value: EventCategory; label: string }[] = [
@@ -35,7 +36,7 @@ const EVENT_TYPES = Object.fromEntries(
 const toCalEvent = (e: CalendarEvent): TuiCalendarEvent =>
   e.time
     ? { id: e.id, title: e.title, type: e.category, description: e.description, start: `${e.date}T${e.time}`, end: `${e.date}T${addHour(e.time)}` }
-    : { id: e.id, title: e.title, type: e.category, description: e.description, allDay: true, start: e.date, end: addDays(e.date, 1) };
+    : { id: e.id, title: e.title, type: e.category, description: e.description, allDay: true, start: e.date, end: e.date }; // all-day `end` is the last day, inclusive
 const fromCalEvent = (e: TuiCalendarEvent, id = e.id): CalendarEvent => ({
   id,
   title: e.title,
@@ -50,6 +51,7 @@ function addHour(time: string) {
 }
 export function CalendarPage() {
   const { events, addEvent, updateEvent, removeEvent } = useDemoData();
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [anchor, setAnchor] = useState(TODAY);
   const [hidden, setHidden] = useState<Set<EventCategory>>(new Set());
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
@@ -64,21 +66,27 @@ export function CalendarPage() {
       <PageHeader title="Calendar" description="Company events, holidays, interviews, birthdays and leave." />
       <div className="cal-layout">
       <section className="card cal-layout__main">
-        <div className="toolbar tui-flex tui-flex-wrap tui-items-center tui-gap-3 tui-px-5 tui-py-4" role="group" aria-label="Event categories">
-          {CATEGORIES.map((c) => <Checkbox key={c.value} intent="primary" size="sm" label={c.label} checked={!hidden.has(c.value)} onChange={() => toggle(c.value)} />)}
+        <div className="cal-filters" role="group" aria-label="Event categories">
+          {CATEGORIES.map((c) => (
+            <span key={c.value} className="cal-filters__item">
+              <span className="cal-filters__dot" style={{ background: CATEGORY_COLOR[c.value] === "success" ? "var(--tui-color-success-600)" : CATEGORY_COLOR[c.value] }} aria-hidden="true" />
+              <Switch intent="primary" size="sm" label={c.label} checked={!hidden.has(c.value)} onChange={() => toggle(c.value)} />
+            </span>
+          ))}
         </div>
         <TuiCalendar
           view="month"
           views={["month", "week", "agenda"]}
           date={anchorDate}
           weekStartsOn={1}
-          height="fill"
-          minHeight={560}
+          height="760px"
           events={calEvents}
           eventTypes={EVENT_TYPES}
           toolbar={{ left: "today prev,next title", right: "newEvent month,week,agenda" }}
           creatable
           editable
+          // Phones: tapping an event shows a read-only summary first (Edit / Delete / Close in its header), so a stray tap cannot start an edit.
+          eventFormMode={isMobile ? "view" : "edit"}
           onDateChange={(d) => setAnchor(toISO(d))}
           onEventCreate={(e) => addEvent(fromCalEvent(e, `ev-${Date.now()}`))}
           onEventUpdate={(e) => updateEvent(fromCalEvent(e))}

@@ -1,53 +1,11 @@
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
-  Button, ExTable, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+  ExTable, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
 } from "@tantuui/react";
+import { Pagination } from "../pagination";
 import { EmptyState } from "../common/States";
-import { Icon } from "../common/Icon";
 import { useDemoData } from "../../app/providers/DemoData";
 import { useMediaQuery } from "../../lib/hooks";
-
-export function Pagination({
-  page, pageSize, total, onPageChange, noun = "results",
-}: {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (page: number) => void;
-  noun?: string;
-}) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(total, page * pageSize);
-  const start = Math.max(1, Math.min(page - 2, pages - 4));
-  const visible = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
-  return (
-    <div className="pagination">
-      <span aria-live="polite">{total === 0 ? `0 ${noun}` : `Showing ${from}-${to} of ${total} ${noun}`}</span>
-      <div className="pagination__pages">
-        <Button size="sm" variant="outline" intent="default" iconOnly aria-label="Previous page" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          <Icon name="chevronLeft" size={16} />
-        </Button>
-        {visible.map((p) => (
-          <Button
-            key={p}
-            size="sm"
-            variant={p === page ? "solid" : "plain"}
-            intent={p === page ? "primary" : "default"}
-            aria-label={`Page ${p}`}
-            aria-current={p === page ? "page" : undefined}
-            onClick={() => onPageChange(p)}
-          >
-            {p}
-          </Button>
-        ))}
-        <Button size="sm" variant="outline" intent="default" iconOnly aria-label="Next page" disabled={page >= pages} onClick={() => onPageChange(page + 1)}>
-          <Icon name="chevronRight" size={16} />
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 /**
  * Column definition. Cells are TantuUI `TableCell`s:
@@ -86,7 +44,7 @@ interface DataTableProps<T extends Record<string, any>> {
   noun?: string;
   emptyTitle?: string;
   emptyDescription?: string;
-  /** Rendered instead of the table on mobile widths (card list). */
+  /** Custom card for mobile widths. Optional: without it, a card is generated from `columns`. */
   mobileCard?: (row: T) => ReactNode;
 }
 
@@ -157,6 +115,57 @@ export function DataTable<T extends Record<string, any>>({
     );
   };
 
+  const content = (col: DataColumn<T>, row: T, index: number) => {
+    const value = col.dataIndex ? row[col.dataIndex] : undefined;
+    return col.render ? col.render(value, row, index) : (value as ReactNode);
+  };
+  const isBlank = (n: ReactNode) => n === null || n === undefined || n === "" || n === false;
+
+  /** Default mobile card: the first column is the heading, titled columns become label/value pairs, and untitled columns (row actions) sit at the top right of the card, like an overflow menu. */
+  const autoCard = (row: T, index: number) => {
+    const [first, ...rest] = columns;
+    const fields = rest.filter((c) => c.title);
+    const actions = rest.filter((c) => !c.title);
+    const open = clickable ? {
+      role: "button" as const,
+      tabIndex: 0,
+      onClick: () => onRowClick(row),
+      onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter") onRowClick(row); },
+    } : {};
+    return (
+      <div className={`mobile-card mobile-card--auto ${clickable ? "" : "mobile-card--static"}`} {...open}>
+        {first && (
+          <div className="mobile-card__head">
+            {first.prefix?.(row)}
+            <div className="mobile-card__title">
+              <span className="mobile-card__main">{content(first, row, index)}</span>
+              {first.subtitle && <span className="mobile-card__sub">{first.subtitle(row)}</span>}
+              {first.extra && <span className="mobile-card__sub">{first.extra(row)}</span>}
+            </div>
+            {actions.length > 0 && (
+              <div className="mobile-card__actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                {actions.map((col) => <span key={col.key}>{content(col, row, index)}</span>)}
+              </div>
+            )}
+          </div>
+        )}
+        {fields.length > 0 && (
+          <dl className="mobile-card__fields">
+            {fields.map((col) => {
+              const v = content(col, row, index);
+              return (
+                <div key={col.key} className="mobile-card__field">
+                  <dt>{col.title}</dt>
+                  <dd>{isBlank(v) ? "\u2014" : v}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        )}
+      </div>
+    );
+  };
+
   const header = (
     <TableHeader>
       <TableRow>
@@ -179,7 +188,11 @@ export function DataTable<T extends Record<string, any>>({
 
   return (
     <div className="table-scroll">
-      {loading ? (
+      {loading && isMobile ? (
+        <div className="mobile-cards" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => <div key={i} className="mobile-card mobile-card--ghost" />)}
+        </div>
+      ) : loading ? (
         <ExTable rounded={false} scroll={{ x: SCROLL_X }} className="data-table" compact={settings.density === "Compact"}>
           {header}
           <TableBody>
@@ -192,8 +205,8 @@ export function DataTable<T extends Record<string, any>>({
         </ExTable>
       ) : slice.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
-      ) : isMobile && mobileCard ? (
-        <div className="mobile-cards">{slice.map((r) => <div key={String(r[rowKey])}>{mobileCard(r)}</div>)}</div>
+      ) : isMobile ? (
+        <div className="mobile-cards">{slice.map((r, i) => <div key={String(r[rowKey])}>{mobileCard ? mobileCard(r) : autoCard(r, i)}</div>)}</div>
       ) : (
         <ExTable
           rounded={false}
@@ -212,7 +225,11 @@ export function DataTable<T extends Record<string, any>>({
           </TableBody>
         </ExTable>
       )}
-      {!loading && <Pagination page={current} pageSize={pageSize} total={sorted.length} onPageChange={setPage} noun={noun} />}
+      {!loading && (
+        <div className="data-table__footer">
+          <Pagination page={current} onChange={setPage} pageSize={pageSize} total={sorted.length} noun={noun} size="sm" />
+        </div>
+      )}
     </div>
   );
 }

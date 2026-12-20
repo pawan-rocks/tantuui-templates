@@ -40,7 +40,7 @@ function Preview({ emp }: { emp: Employee }) {
 }
 
 export function OrganizationPage() {
-  const { employees, getDepartment } = useDemoData();
+  const { employees } = useDemoData();
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [q, setQ] = useState("");
   // Start with leadership and their direct reports visible; deeper teams are collapsed so the chart fits on screen.
@@ -112,6 +112,41 @@ export function OrganizationPage() {
     );
   };
 
+  /** Mobile: the same reporting lines as an indented tree, so teams collapse and expand like on desktop. */
+  const renderTreeNode = (e: Employee): ReactNode => {
+    if (matches && !matches.has(e.id)) return null;
+    const kids = children.get(e.id) ?? [];
+    const isCollapsed = !matches && collapsed.has(e.id);
+    return (
+      <li key={e.id}>
+        <div className="org-tree__row">
+          {kids.length > 0 ? (
+            <button
+              type="button"
+              className={`org-tree__toggle ${isCollapsed ? "" : "org-tree__toggle--open"}`}
+              aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${fullName(e)}'s team`}
+              aria-expanded={!isCollapsed}
+              onClick={() => toggle(e.id)}
+            >
+              <Icon name="chevronRight" size={16} />
+            </button>
+          ) : (
+            <span className="org-tree__spacer" aria-hidden="true" />
+          )}
+          <button type="button" className={`org-tree__person ${selectedId === e.id ? "org-tree__person--selected" : ""}`} onClick={() => setSelectedId(e.id)}>
+            <EmployeeAvatar name={fullName(e)} />
+            <span className="person__text">
+              <span className="person__name">{fullName(e)}</span>
+              <span className="person__sub">{e.designation}</span>
+            </span>
+            {kids.length > 0 && <span className="org-tree__count" aria-label={`${kids.length} direct reports`}>{kids.length}</span>}
+          </button>
+        </div>
+        {kids.length > 0 && !isCollapsed && <ul className="org-tree__children">{kids.map(renderTreeNode)}</ul>}
+      </li>
+    );
+  };
+
   // Keep the chart centred: when it is wider than the card, scroll so the middle (the top person) is in view.
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -119,17 +154,6 @@ export function OrganizationPage() {
   }, [collapsed, needle, isMobile]);
 
   const roots = children.get(null) ?? [];
-  const listFallback = useMemo(() => {
-    const groups = new Map<string, Employee[]>();
-    for (const e of employees) {
-      if (e.status === "Inactive") continue;
-      if (needle && !`${fullName(e)} ${e.designation}`.toLowerCase().includes(needle)) continue;
-      const name = getDepartment(e.departmentId)?.name ?? "Other";
-      groups.set(name, [...(groups.get(name) ?? []), e]);
-    }
-    return [...groups.entries()];
-  }, [employees, needle, getDepartment]);
-
   return (
     <div className="tui-flex tui-flex-col tui-gap-5 tui-w-full">
       <PageHeader title="Organization" description="Reporting lines across the company. Select a person for a quick preview." />
@@ -137,10 +161,10 @@ export function OrganizationPage() {
         <section className="card">
           <FilterToolbar>
             <SearchField value={q} onChange={setQ} placeholder="Search people or roles" />
-            {!isMobile && !matches && (
+            {!matches && (
               <>
-                <span className="toolbar__spacer" />
-                <Button intent="primary" size="sm" onClick={() => setCollapsed(allExpanded ? new Set(employees.filter((e) => (children.get(e.id) ?? []).length > 0).map((e) => e.id)) : new Set())}>
+                {!isMobile && <span className="toolbar__spacer" />}
+                <Button intent="primary" size="sm" variant={isMobile ? "outline" : "solid"} onClick={() => setCollapsed(allExpanded ? new Set(employees.filter((e) => (children.get(e.id) ?? []).length > 0).map((e) => e.id)) : new Set())}>
                   {allExpanded ? "Collapse all" : "Expand all"}
                 </Button>
               </>
@@ -148,22 +172,10 @@ export function OrganizationPage() {
           </FilterToolbar>
           <div className="tui-p-5">
             {isMobile ? (
-              listFallback.length === 0 ? <EmptyState title="No matches" /> : (
-                <div className="tui-flex tui-flex-col tui-gap-4">
-                  {listFallback.map(([dept, people]) => (
-                    <div key={dept} className="tui-flex tui-flex-col tui-gap-2">
-                      <div className="drawer-section__title">{dept}</div>
-                      <div className="list">
-                        {people.map((p) => (
-                          <button key={p.id} type="button" className="list__item list__item--link" onClick={() => setSelectedId(p.id)}>
-                            <EmployeeAvatar name={fullName(p)} />
-                            <div className="list__main"><Text as="span" size="sm" weight="medium">{fullName(p)}</Text><Text as="span" size="xs" color="secondary">{p.designation}</Text></div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              roots.length === 0 || (matches && matches.size === 0) ? (
+                <EmptyState title="No matches" description="Try another name or role." />
+              ) : (
+                <ul className="org-tree" aria-label="Reporting lines">{roots.map(renderTreeNode)}</ul>
               )
             ) : roots.length === 0 || (matches && matches.size === 0) ? (
               <EmptyState title="No matches" description="Try another name or role." />

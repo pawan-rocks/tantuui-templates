@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar/react";
-import { escapeHtml } from "@tantuui/calendar/dom";
-import "@tantuui/calendar/calendar.css";
+import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar-pro/react";
+import { escapeHtml } from "@tantuui/calendar-pro/dom";
+import "@tantuui/calendar-pro/calendar.css";
 import "./calendar.css";
 import { Button, Text } from "@/shared/ui";
 import { Icon } from "@/shared/components/Icon";

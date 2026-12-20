@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar/react";
-import type { TuiCalendarColor, TuiCalendarView } from "@tantuui/calendar";
-import "@tantuui/calendar/calendar.css";
+import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar-pro/react";
+import type { TuiCalendarColor, TuiCalendarView } from "@tantuui/calendar-pro";
+import "@tantuui/calendar-pro/calendar.css";
 import { TODAY } from "../../data/data";
 import { parseISO } from "../../lib/format";
 
@@ -9,7 +9,7 @@ export type { TuiCalendarEvent };
 
 export interface EventTypeDef { label: string; color: TuiCalendarColor }
 
-/** Calendar (month, week, agenda) built on @tantuui/calendar. Clicking an event opens the built-in event modal; "newEvent" adds one. */
+/** Calendar (month, week, agenda) built on @tantuui/calendar-pro. Clicking an event opens the built-in event modal; "newEvent" adds one. */
 export function EventCalendar({
   events, eventTypes, views = ["month", "week", "agenda"], view = "month", date, onEventClick,
 }: {

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Popover, Text } from "@tantuui/react";
 import { Icon } from "./Icon";
+import { Dialog } from "./Overlays";
+import { useMediaQuery } from "../../lib/hooks";
 import { THEMES } from "../../app/themes";
 import { useTheme, type ThemeMode } from "../../app/providers/Theme";
 import type { IconName } from "../../types";
@@ -52,27 +54,38 @@ export function PalettePicker() {
   );
 }
 
+/** Appearance picker: a popover on desktop, a bottom sheet on mobile (a popover would be cramped and can run off-screen). */
 export function ThemeMenu() {
   const ref = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const { resolved } = useTheme();
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const body = (
+    <>
+      <div className="menu-panel__section">
+        <Text as="p" size="xs" color="secondary" weight="medium">Theme</Text>
+        <ModePicker />
+      </div>
+      <div className="menu-panel__section">
+        <Text as="p" size="xs" color="secondary" weight="medium">Colour theme</Text>
+        <PalettePicker />
+      </div>
+    </>
+  );
   return (
     <>
       <button ref={ref} type="button" className="icon-btn" aria-label="Appearance" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name={resolved === "dark" ? "moon" : "sun"} />
       </button>
-      <Popover triggerRef={ref} isOpen={open} onClose={() => setOpen(false)} placement="bottom-end">
-        <div className="menu-panel menu-panel--wide">
-          <div className="menu-panel__section">
-            <Text as="p" size="xs" color="secondary" weight="medium">Theme</Text>
-            <ModePicker />
-          </div>
-          <div className="menu-panel__section">
-            <Text as="p" size="xs" color="secondary" weight="medium">Colour theme</Text>
-            <PalettePicker />
-          </div>
-        </div>
-      </Popover>
+      {isMobile ? (
+        <Dialog isOpen={open} onClose={() => setOpen(false)} title="Appearance" size="sm">
+          <div className="appearance-sheet">{body}</div>
+        </Dialog>
+      ) : (
+        <Popover triggerRef={ref} isOpen={open} onClose={() => setOpen(false)} placement="bottom-end">
+          <div className="menu-panel menu-panel--wide">{body}</div>
+        </Popover>
+      )}
     </>
   );
 }

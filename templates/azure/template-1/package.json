@@ -13,7 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@tantuui/calendar": "^0.0.3",
+    "@tantuui/calendar-pro": "^0.1.1",
     "@tantuui/react": "^0.0.11",
     "@tantuui/tokens": "^0.0.9",
     "highcharts": "^13.1.1",
