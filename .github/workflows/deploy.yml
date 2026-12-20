@@ -16,7 +16,7 @@ concurrency:
 # ── Non-sensitive config ──────────────────────────────────────────────────────
 env:
   AWS_REGION: ap-south-1
-  S3_BUCKET: pawanwebtech-production
+  S3_BUCKET: pawantech-production
   S3_PREFIX: sites/ui
 
 jobs:
