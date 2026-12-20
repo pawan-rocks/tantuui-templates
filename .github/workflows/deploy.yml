@@ -1,56 +1,73 @@
-name: Deploy cv Website
+name: Deploy UI Templates to S3
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  group: deploy-cv
+  group: deploy-ui-templates
   cancel-in-progress: false
+
+# ── Non-sensitive config ──────────────────────────────────────────────────────
+env:
+  AWS_REGION: ap-south-1
+  S3_BUCKET: pawanwebtech-production
+  S3_PREFIX: sites/ui
 
 jobs:
   deploy:
+    name: Build & Deploy
     runs-on: ubuntu-latest
 
-    permissions:
-      id-token: write
-      contents: read
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - run: npm ci
-      - run: npm run build
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
 
       - name: Verify build output
-        run: test -f dist/index.html
+        run: |
+          test -f dist/index.html
+          test -f dist/hrms/template-1/index.html
+          test -f dist/azure/template-1/index.html
+          test -f dist/downloads/hrms-template-1.zip
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ap-south-1
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
 
       # Only content-hashed files are safe to cache forever: Vite's assets/ and Next's _next/static/.
       # Uploaded first so new HTML never points at a file that is not there yet. Old hashed files are kept.
-      - name: Upload hashed assets (long cache)
+      - name: Sync hashed assets to S3 (long cache)
         run: |
-          aws s3 sync dist/ s3://pawanwebtech-production/sites/ui/ \
+          aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/${{ env.S3_PREFIX }}/ \
             --exclude "*" \
             --include "assets/*" --include "*/assets/*" --include "*/_next/static/*" \
             --cache-control "public,max-age=31536000,immutable"
 
-      # Everything else has a stable name and changes between deploys (HTML, Next .txt payloads,
-      # logos, favicons, downloads/*.zip), so it is revalidated. --delete removes stale files.
-      - name: Upload everything else (no cache)
+      # Everything else keeps its name between deploys (HTML, Next .txt payloads, logos,
+      # favicons, downloads/*.zip), so browsers revalidate it. --delete removes stale files.
+      - name: Sync HTML and other files to S3 (no cache)
         run: |
-          aws s3 sync dist/ s3://pawanwebtech-production/sites/ui/ \
+          aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/${{ env.S3_PREFIX }}/ \
             --delete \
             --exclude "assets/*" --exclude "*/assets/*" --exclude "*/_next/static/*" \
             --cache-control "no-cache"
