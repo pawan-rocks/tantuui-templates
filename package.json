@@ -1,0 +1,17 @@
+{
+  "name": "ui-templates",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["master", "templates/*/*"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "npx --yes serve -s dist",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fflate": "^0.8.2"
+  }
+}

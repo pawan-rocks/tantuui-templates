@@ -1,0 +1,9 @@
+/* xl and up: stick below the sticky header and scroll on its own. */
+@media (min-width: 1280px) {
+  .aside {
+    position: sticky;
+    top: var(--app-header-h);
+    height: calc(100vh - var(--app-header-h));
+    overflow-y: auto;
+  }
+}

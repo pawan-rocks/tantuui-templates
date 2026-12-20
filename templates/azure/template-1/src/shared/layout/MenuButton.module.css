@@ -1,0 +1,10 @@
+/* Block-level flex wrapper: an inline <span> sat on the text baseline and pushed the button off-center. */
+.wrap {
+  display: flex;
+  flex-shrink: 0;
+}
+@media (min-width: 1024px) {
+  .wrap {
+    display: none;
+  }
+}

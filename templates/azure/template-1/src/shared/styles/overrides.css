@@ -1,0 +1,17 @@
+/* App-level overrides for TantuUI component styles. Loaded after @tantuui/react/css. */
+
+/* Dropdown trigger is transparent by default (it inherits .tui-input--{variant}); use white. */
+.tui-dropdown__input:not(.tui-input--disabled) {
+  background-color: var(--tui-color-white);
+}
+
+/*
+ * Popups (dropdown lists, date picker calendar, popovers) default to --tui-z-dropdown (1000),
+ * which is below the Modal (--tui-z-modal, 1300). Inside a drawer they opened behind it and
+ * couldn't be clicked. Use the popover layer (1400) so they always sit above modals.
+ */
+.tui-dropdown__popover,
+.tui-datepicker__popup,
+.tui-popover {
+  z-index: var(--tui-z-popover);
+}

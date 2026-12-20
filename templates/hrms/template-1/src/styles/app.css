@@ -1,0 +1,2218 @@
+/*
+ * TantuUI-HRMS layout styles. Only --tui-* tokens are used for colors, spacing, type, radii and shadows.
+ * Media-query widths mirror --tui-screen-md (768px) and --tui-screen-lg (1024px) because
+ * CSS variables cannot be used inside @media conditions.
+ */
+
+:root,
+body {
+  --atlas-on-accent: var(--tui-color-white);
+  --atlas-sidebar-w: var(--tui-spacing-60);
+  --atlas-sidebar-w-collapsed: var(--tui-spacing-16);
+  --atlas-header-h: var(--tui-spacing-14);
+  --atlas-gutter: var(--tui-spacing-6);
+  --atlas-accent: var(--atlas-c1-600);
+  --atlas-radius: var(--tui-radius-lg);
+  --atlas-accent-hover: var(--atlas-c1-700);
+  --atlas-accent-subtle: var(--atlas-c1-50);
+  --atlas-accent-light: var(--atlas-c1-100);
+  /* Secondary, tertiary and accent theme roles (c2..c4). */
+  --atlas-accent-2: var(--atlas-c2-600);
+  --atlas-accent-2-subtle: var(--atlas-c2-50);
+  --atlas-accent-2-strong: var(--atlas-c2-700);
+  --atlas-accent-3: var(--atlas-c3-600);
+  --atlas-accent-3-subtle: var(--atlas-c3-50);
+  --atlas-accent-4: var(--atlas-c4-600);
+  --atlas-accent-4-subtle: var(--atlas-c4-50);
+  --atlas-series-0: var(--atlas-c1-600);
+  --atlas-series-1: var(--atlas-c2-500);
+  --atlas-series-2: var(--atlas-c3-500);
+  --atlas-series-3: var(--atlas-c4-500);
+  --atlas-canvas: var(--tui-color-bg-subtle);
+  --atlas-surface: var(--tui-color-surface-default);
+  --atlas-border: var(--tui-color-border-default);
+  --atlas-text: var(--tui-color-text-primary);
+  --atlas-text-muted: var(--tui-color-text-secondary);
+  --atlas-text-subtle: var(--tui-color-text-secondary);
+}
+
+/* Dark theme: TantuUI supplies the semantic tokens via [data-theme=dark] on <body> (a descendant of :root, so it wins over the :root light block); only Atlas-specific roles are re-pointed here. */
+body[data-theme="dark"] {
+  --atlas-on-accent: var(--tui-color-brand-default-950);
+  --atlas-accent: var(--atlas-c1-400);
+  --atlas-accent-hover: var(--atlas-c1-300);
+  --atlas-accent-subtle: var(--atlas-c1-950);
+  --atlas-accent-light: var(--atlas-c1-900);
+  --atlas-accent-2: var(--atlas-c2-400);
+  --atlas-accent-2-subtle: var(--atlas-c2-950);
+  --atlas-accent-2-strong: var(--atlas-c2-300);
+  --atlas-accent-3: var(--atlas-c3-400);
+  --atlas-accent-3-subtle: var(--atlas-c3-950);
+  --atlas-accent-4: var(--atlas-c4-400);
+  --atlas-accent-4-subtle: var(--atlas-c4-950);
+  --atlas-series-0: var(--atlas-c1-400);
+  --atlas-series-1: var(--atlas-c2-400);
+  --atlas-series-2: var(--atlas-c3-400);
+  --atlas-series-3: var(--atlas-c4-400);
+}
+
+body {
+  background: var(--atlas-canvas);
+  color: var(--atlas-text);
+}
+
+a {
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--atlas-sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--atlas-header-h) minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns var(--tui-duration-normal) var(--tui-ease-in-out);
+}
+
+.app--collapsed {
+  grid-template-columns: var(--atlas-sidebar-w-collapsed) minmax(0, 1fr);
+}
+
+.app--no-sidebar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-header {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: var(--tui-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  padding: 0 var(--tui-spacing-4);
+  background: color-mix(in srgb, var(--atlas-surface) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(var(--tui-spacing-3));
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  text-decoration: none;
+  font-weight: var(--tui-font-weight-bold);
+  font-size: var(--tui-font-size-lg);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: var(--tui-spacing-8);
+  height: var(--tui-spacing-8);
+  border-radius: var(--tui-radius-lg);
+  background: var(--atlas-accent);
+  color: var(--atlas-on-accent);
+}
+
+.app-header__ws {
+  min-width: var(--tui-spacing-48);
+}
+
+.app-header__spacer {
+  flex: 1;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-1);
+}
+
+.global-search {
+  position: relative;
+  flex: 1;
+  max-width: var(--tui-spacing-80);
+}
+
+.search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: var(--tui-spacing-1);
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-lg);
+  box-shadow: var(--tui-shadow-lg);
+  max-height: var(--tui-spacing-80);
+  overflow: auto;
+  z-index: var(--tui-z-dropdown);
+  padding: var(--tui-spacing-1);
+}
+
+.search-results__group {
+  padding: var(--tui-spacing-2) var(--tui-spacing-3) var(--tui-spacing-1);
+  font-size: var(--tui-font-size-xs);
+  color: var(--atlas-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tui-tracking-wide);
+}
+
+.search-results__item {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  width: 100%;
+  padding: var(--tui-spacing-2) var(--tui-spacing-3);
+  border: 0;
+  background: transparent;
+  border-radius: var(--tui-radius-md);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.search-results__item:hover,
+.search-results__item:focus-visible {
+  background: var(--atlas-accent-subtle);
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tui-spacing-9);
+  height: var(--tui-spacing-9);
+  border: 0;
+  background: transparent;
+  color: var(--atlas-text-subtle);
+  border-radius: var(--tui-radius-md);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text);
+}
+
+.icon-btn__dot {
+  position: absolute;
+  top: var(--tui-spacing-1);
+  right: var(--tui-spacing-1);
+  min-width: var(--tui-spacing-4);
+  height: var(--tui-spacing-4);
+  padding: 0 var(--tui-spacing-1);
+  border-radius: var(--tui-radius-full);
+  background: var(--tui-color-danger-600);
+  color: var(--atlas-on-accent);
+  font-size: var(--tui-font-size-2xs);
+  line-height: var(--tui-spacing-4);
+  text-align: center;
+  font-weight: var(--tui-font-weight-semibold);
+}
+
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: var(--tui-spacing-1);
+  border-radius: var(--tui-radius-lg);
+  font: inherit;
+  color: inherit;
+}
+
+.user-btn:hover {
+  background: var(--tui-color-bg-muted);
+}
+
+.menu-panel {
+  min-width: var(--tui-spacing-56);
+  padding: var(--tui-spacing-1);
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-lg);
+  box-shadow: var(--tui-shadow-lg);
+}
+
+.menu-panel__head {
+  padding: var(--tui-spacing-3);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+  margin-bottom: var(--tui-spacing-1);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  width: 100%;
+  padding: var(--tui-spacing-2) var(--tui-spacing-3);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--tui-radius-md);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.menu-item:hover {
+  background: var(--tui-color-bg-muted);
+}
+
+.menu-item--danger {
+  color: var(--tui-color-danger-600);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: var(--atlas-header-h);
+  height: calc(100vh - var(--atlas-header-h));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--tui-spacing-3);
+  background: var(--atlas-surface);
+  border-right: var(--tui-border-width-1) solid var(--atlas-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-4);
+}
+
+.sidebar--drawer {
+  position: static;
+  height: auto;
+  border: 0;
+  padding: var(--tui-spacing-2);
+}
+
+.nav-group__title {
+  padding: 0 var(--tui-spacing-3);
+  margin-bottom: var(--tui-spacing-1);
+  font-size: var(--tui-font-size-2xs);
+  font-weight: var(--tui-font-weight-semibold);
+  letter-spacing: var(--tui-tracking-wider);
+  text-transform: uppercase;
+  color: var(--atlas-text-muted);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  width: 100%;
+  padding: var(--tui-spacing-2) var(--tui-spacing-3);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--tui-radius-md);
+  text-decoration: none;
+  font: inherit;
+  font-size: var(--tui-font-size-sm);
+  font-weight: var(--tui-font-weight-medium);
+  color: var(--atlas-text-subtle);
+}
+
+.nav-link:hover {
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text);
+}
+
+.nav-link--active {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent-hover);
+}
+
+.nav-link__label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-link__chev {
+  transition: transform var(--tui-duration-fast) var(--tui-ease-in-out);
+}
+
+.nav-link__chev--open {
+  transform: rotate(90deg);
+}
+
+.nav-sub {
+  display: flex;
+  flex-direction: column;
+  margin: var(--tui-spacing-1) 0 var(--tui-spacing-1) var(--tui-spacing-6);
+  padding-left: var(--tui-spacing-3);
+  border-left: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.nav-sub .nav-link {
+  padding-top: var(--tui-spacing-1_5);
+  padding-bottom: var(--tui-spacing-1_5);
+  font-weight: var(--tui-font-weight-normal);
+}
+
+.sidebar__footer {
+  margin-top: auto;
+}
+
+.app--collapsed .nav-link {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.app--collapsed .nav-link__label,
+.app--collapsed .nav-link__chev,
+.app--collapsed .nav-group__title,
+.app--collapsed .nav-sub,
+.app--collapsed .sidebar__footer-label {
+  display: none;
+}
+
+/* ---------- Main + page ---------- */
+.main {
+  min-width: 0;
+  padding: var(--atlas-gutter);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tui-spacing-1);
+  font-size: var(--tui-font-size-sm);
+  color: var(--atlas-text-muted);
+}
+
+.breadcrumbs a {
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--atlas-text);
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--atlas-text);
+  font-weight: var(--tui-font-weight-medium);
+}
+
+/* ---------- Cards & grids ---------- */
+.card {
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--atlas-radius);
+  min-width: 0;
+}
+
+.card__header {
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.muted {
+  color: var(--atlas-text-muted);
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-5);
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow var(--tui-duration-fast) var(--tui-ease-in-out), border-color var(--tui-duration-fast) var(--tui-ease-in-out);
+}
+
+a.stat-card:hover {
+  box-shadow: var(--tui-shadow-md);
+  border-color: var(--atlas-accent-light);
+}
+
+a.stat-card:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 2px;
+}
+
+.stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: var(--tui-spacing-9);
+  height: var(--tui-spacing-9);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text-subtle);
+  flex: none;
+}
+
+/* ---------- Toolbar / table ---------- */
+.toolbar {
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.toolbar__search {
+  flex: 1 1 var(--tui-spacing-64);
+  min-width: var(--tui-spacing-48);
+  max-width: var(--tui-spacing-96);
+}
+
+.toolbar__filter {
+  flex: 0 1 var(--tui-spacing-44);
+  min-width: var(--tui-spacing-32);
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+.data-table {
+  min-width: 0;
+}
+
+.data-table--clickable tbody tr {
+  cursor: pointer;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-3) var(--tui-spacing-5);
+  border-top: var(--tui-border-width-1) solid var(--atlas-border);
+  font-size: var(--tui-font-size-sm);
+  color: var(--atlas-text-muted);
+}
+
+.pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-1);
+}
+
+/* ---------- People ---------- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--tui-radius-full);
+  font-weight: var(--tui-font-weight-semibold);
+  width: var(--tui-spacing-8);
+  height: var(--tui-spacing-8);
+  font-size: var(--tui-font-size-xs);
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text-subtle);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.avatar--sm {
+  width: var(--tui-spacing-6);
+  height: var(--tui-spacing-6);
+  font-size: var(--tui-font-size-2xs);
+}
+
+.avatar--lg {
+  width: var(--tui-spacing-12);
+  height: var(--tui-spacing-12);
+  font-size: var(--tui-font-size-md);
+}
+
+.avatar--xl {
+  width: var(--tui-spacing-16);
+  height: var(--tui-spacing-16);
+  font-size: var(--tui-font-size-xl);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  min-width: 0;
+}
+
+.person__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--tui-leading-snug);
+}
+
+.person__name {
+  font-weight: var(--tui-font-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.person__sub {
+  font-size: var(--tui-font-size-xs);
+  color: var(--atlas-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--atlas-link);
+  text-align: left;
+  text-decoration: none;
+}
+
+.link-btn:hover {
+  color: var(--atlas-text);
+  text-decoration: underline;
+}
+
+:root,
+body {
+  --atlas-link: var(--tui-color-info-600);
+}
+
+body[data-theme="dark"] {
+  --atlas-link: var(--tui-color-info-400);
+}
+
+.mobile-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-4);
+}
+
+.mobile-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-4);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-lg);
+  background: var(--atlas-surface);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.mobile-card:hover {
+  border-color: var(--atlas-accent-light);
+}
+
+/* ---------- Tabs ----------
+ * Underline tabs (the pattern used by GitHub, Vercel, Material and Radix for page sections):
+ * full-width track, the active tab marked by an accent bar that sits on the track. */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--tui-spacing-1);
+  width: 100%;
+  border-bottom: var(--tui-border-width-2) solid var(--atlas-accent-light);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tui-spacing-2);
+  flex: 0 0 auto;
+  padding: var(--tui-spacing-3) var(--tui-spacing-4);
+  margin-bottom: calc(var(--tui-border-width-2) * -1);
+  border: 0;
+  border-bottom: var(--tui-border-width-2) solid transparent;
+  border-radius: var(--tui-radius-md) var(--tui-radius-md) 0 0;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  font: inherit;
+  font-size: var(--tui-font-size-sm);
+  font-weight: var(--tui-font-weight-medium);
+  line-height: var(--tui-leading-normal);
+  color: var(--tui-color-brand-black-800);
+  transition: color var(--tui-duration-fast, 120ms) var(--tui-ease-in-out), background-color var(--tui-duration-fast, 120ms) var(--tui-ease-in-out), border-color var(--tui-duration-fast, 120ms) var(--tui-ease-in-out);
+}
+.tabs__tab:hover {
+  color: var(--atlas-accent-hover);
+  background: var(--atlas-accent-subtle);
+  border-bottom-color: var(--atlas-accent);
+}
+.tabs__tab--active,
+.tabs__tab--active:hover {
+  color: var(--atlas-accent-hover);
+  font-weight: var(--tui-font-weight-semibold);
+  background: transparent;
+  border-bottom-color: var(--atlas-accent);
+}
+body[data-theme="dark"] .tabs__tab {
+  color: var(--atlas-text-muted);
+}
+body[data-theme="dark"] .tabs__tab:hover,
+body[data-theme="dark"] .tabs__tab--active {
+  color: var(--atlas-accent-hover);
+}
+.tabs__tab:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: -2px;
+}
+/* Tabs with controls on the right: the track runs under both. */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--tui-spacing-2) var(--tui-spacing-4);
+  border-bottom: var(--tui-border-width-2) solid var(--atlas-accent-light);
+}
+.tabs-bar .tabs {
+  width: auto;
+  flex: 1 1 auto;
+  border-bottom: 0;
+}
+.tabs-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  margin-inline-start: auto;
+  padding-bottom: var(--tui-spacing-2);
+}
+.tabs-bar__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+}
+.card>.tabs {
+  width: auto;
+  margin: 0 var(--tui-spacing-5);
+}
+@media (max-width: 639px) {
+  .tabs__tab {
+    padding-inline: var(--tui-spacing-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs__tab {
+    transition: none;
+  }
+}
+
+/* ---------- Charts & progress ---------- */
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart__grid {
+  stroke: var(--atlas-border);
+  stroke-width: 1;
+}
+
+.chart__axis {
+  fill: var(--atlas-text-muted);
+  font-size: var(--tui-font-size-xs);
+}
+
+.chart__line {
+  fill: none;
+  stroke: var(--atlas-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart__line--alt {
+  stroke: var(--atlas-series-1);
+}
+
+.chart__area {
+  fill: var(--atlas-accent);
+  opacity: var(--tui-opacity-10);
+}
+
+.chart__dot {
+  fill: var(--atlas-surface);
+  stroke: var(--atlas-accent);
+  stroke-width: 2;
+}
+
+.chart__bar {
+  fill: var(--atlas-accent);
+}
+
+.chart__bar--alt {
+  fill: var(--atlas-series-1);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tui-spacing-4);
+  font-size: var(--tui-font-size-sm);
+  color: var(--atlas-text-subtle);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+}
+
+.legend__swatch {
+  width: var(--tui-spacing-2_5);
+  height: var(--tui-spacing-2_5);
+  border-radius: var(--tui-radius-full);
+  background: var(--atlas-accent);
+}
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-6);
+  flex-wrap: wrap;
+}
+
+.donut {
+  width: var(--tui-spacing-40);
+  height: var(--tui-spacing-40);
+  flex: none;
+}
+
+.donut__center {
+  fill: var(--atlas-text);
+  font-size: var(--tui-font-size-xl);
+  font-weight: var(--tui-font-weight-bold);
+}
+
+.donut__center-sub {
+  fill: var(--atlas-text-muted);
+  font-size: var(--tui-font-size-2xs);
+}
+
+.series-0 {
+  --series: var(--atlas-series-0);
+}
+
+.series-1 {
+  --series: var(--atlas-series-1);
+}
+
+.series-2 {
+  --series: var(--atlas-series-2);
+}
+
+.series-3 {
+  --series: var(--atlas-series-3);
+}
+
+.series-4 {
+  --series: var(--tui-color-brand-gray-400);
+}
+
+.series-0,
+.series-1,
+.series-2,
+.series-3,
+.series-4 {
+  color: var(--series);
+}
+
+.donut__slice {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 18;
+}
+
+.legend__swatch[class*="series-"] {
+  background: var(--series);
+}
+
+.progress {
+  width: 100%;
+  height: var(--tui-spacing-2);
+  border-radius: var(--tui-radius-full);
+  background: var(--tui-color-bg-muted);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  width: calc(var(--value, 0) * 1%);
+  background: var(--atlas-accent);
+  transition: width var(--tui-duration-normal) var(--tui-ease-in-out);
+}
+
+.progress__bar--success {
+  background: var(--tui-color-success-500);
+}
+
+.progress__bar--warning {
+  background: var(--tui-color-warning-600);
+}
+
+.progress__bar--danger {
+  background: var(--tui-color-danger-600);
+}
+
+/* ---------- Lists / key-values ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list__item {
+  text-align: left;
+  font: inherit;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-3) var(--tui-spacing-5);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.list__item:last-child {
+  border-bottom: 0;
+}
+
+.list__item--link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.list__item--link:hover {
+  background: var(--tui-color-bg-subtle);
+}
+
+.list__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.list__actions {
+  display: flex;
+  gap: var(--tui-spacing-2);
+  flex: none;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, var(--tui-spacing-40)) 1fr;
+  gap: var(--tui-spacing-3) var(--tui-spacing-4);
+  font-size: var(--tui-font-size-sm);
+}
+
+.kv dt {
+  color: var(--atlas-text-muted);
+}
+
+.kv dd {
+  color: var(--atlas-text);
+  word-break: break-word;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-4);
+  padding-left: var(--tui-spacing-4);
+  border-left: var(--tui-border-width-2) solid var(--atlas-border);
+}
+
+.timeline__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--tui-font-size-sm);
+}
+
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--tui-spacing-4) * -1 - var(--tui-spacing-1_5));
+  top: var(--tui-spacing-1_5);
+  width: var(--tui-spacing-2_5);
+  height: var(--tui-spacing-2_5);
+  border-radius: var(--tui-radius-full);
+  background: var(--atlas-accent);
+  border: var(--tui-border-width-2) solid var(--atlas-surface);
+}
+
+/* ---------- States ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-12) var(--tui-spacing-6);
+  text-align: center;
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: var(--tui-spacing-12);
+  height: var(--tui-spacing-12);
+  border-radius: var(--tui-radius-full);
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text-muted);
+}
+
+.empty--error .empty__icon {
+  background: var(--tui-color-danger-50);
+  color: var(--tui-color-danger-600);
+}
+
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-5);
+}
+
+/* ---------- Forms ---------- */
+.form-span-2 {
+  grid-column: 1 / -1;
+}
+
+.sticky-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--tui-z-raised);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-xl);
+  box-shadow: var(--tui-shadow-md);
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  border-top: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.drawer-section__title {
+  font-size: var(--tui-font-size-xs);
+  font-weight: var(--tui-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tui-tracking-wider);
+  color: var(--atlas-text-muted);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-2) var(--tui-spacing-3);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-info-50);
+  color: var(--tui-color-info-700);
+  font-size: var(--tui-font-size-sm);
+}
+
+.banner--warning {
+  background: var(--tui-color-warning-50);
+  color: var(--tui-color-warning-700);
+}
+
+/* ---------- Detail header ---------- */
+.detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-4);
+  padding: var(--tui-spacing-5);
+}
+
+.detail-header__id {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-4);
+  min-width: 0;
+}
+
+/* ---------- Board ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--tui-spacing-56), 1fr));
+  gap: var(--tui-spacing-4);
+  overflow-x: auto;
+  padding-bottom: var(--tui-spacing-2);
+}
+
+.board__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-3);
+  background: color-mix(in srgb, var(--atlas-accent) 4%, var(--atlas-surface));
+  border-radius: var(--tui-radius-xl);
+  min-height: var(--tui-spacing-40);
+}
+
+.board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-1) var(--tui-spacing-1) var(--tui-spacing-3);
+  margin-bottom: var(--tui-spacing-1);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+body .board__head .tui-chip.tui-chip--filled {
+  background-color: var(--atlas-accent);
+  color: var(--atlas-on-accent);
+  font-weight: var(--tui-font-weight-semibold);
+}
+
+.board__title {
+  margin: 0;
+  font-size: var(--tui-font-size-md);
+  font-weight: var(--tui-font-weight-semibold);
+  line-height: var(--tui-leading-snug);
+  color: var(--atlas-text);
+  letter-spacing: 0.01em;
+}
+
+.cand-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-3);
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-lg);
+  box-shadow: var(--tui-shadow-xs);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color var(--tui-duration-fast) var(--tui-ease-in-out), box-shadow var(--tui-duration-fast) var(--tui-ease-in-out), transform var(--tui-duration-fast) var(--tui-ease-in-out);
+}
+
+/* Whole card opens the detail drawer; the stage select stays independently clickable above the overlay. */
+.cand-card .link-btn {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.cand-card .link-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cand-card .person__name {
+  color: var(--atlas-link);
+  font-weight: var(--tui-font-weight-semibold);
+  font-size: var(--tui-font-size-sm);
+}
+
+.cand-card .person__sub {
+  margin-top: var(--tui-spacing-0_5);
+}
+
+.cand-card .tui-select,
+.cand-card select {
+  position: relative;
+  z-index: 1;
+}
+
+.cand-card:hover {
+  border-color: var(--atlas-accent-light);
+  box-shadow: var(--tui-shadow-md);
+  transform: translateY(calc(-1 * var(--tui-spacing-0_5)));
+}
+
+.cand-card:hover .person__name {
+  color: var(--atlas-text);
+  text-decoration: underline;
+}
+
+.cand-card:focus-within:has(.link-btn:focus-visible) {
+  outline: var(--tui-border-width-2) solid var(--atlas-accent);
+  outline-offset: var(--tui-border-width-2);
+}
+
+.cand-card .link-btn:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cand-card {
+    transition: none;
+  }
+
+  .cand-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Org chart ---------- */
+.org-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tui-spacing-80);
+  gap: var(--tui-spacing-4);
+  align-items: start;
+}
+
+/* ---------- Calendar ---------- */
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.cal-toolbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+}
+
+.cal-toolbar__title {
+  min-width: var(--tui-spacing-40);
+  font-weight: var(--tui-font-weight-semibold);
+  font-size: var(--tui-font-size-lg);
+}
+
+.seg {
+  display: inline-flex;
+  padding: var(--tui-spacing-0_5);
+  background: var(--tui-color-bg-muted);
+  border-radius: var(--tui-radius-lg);
+}
+
+.seg__btn {
+  border: 0;
+  background: transparent;
+  padding: var(--tui-spacing-1) var(--tui-spacing-3);
+  border-radius: var(--tui-radius-md);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--tui-font-size-sm);
+  color: var(--atlas-text-subtle);
+}
+
+.seg__btn--active {
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  box-shadow: var(--tui-shadow-xs);
+  font-weight: var(--tui-font-weight-medium);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month__dow {
+  padding: var(--tui-spacing-2);
+  text-align: center;
+  font-size: var(--tui-font-size-xs);
+  font-weight: var(--tui-font-weight-semibold);
+  color: var(--atlas-text-muted);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.month__cell {
+  min-height: var(--tui-spacing-28);
+  padding: var(--tui-spacing-1_5);
+  border-right: var(--tui-border-width-1) solid var(--atlas-border);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-1);
+  min-width: 0;
+}
+
+.month__cell:nth-child(7n) {
+  border-right: 0;
+}
+
+.month__cell--muted {
+  background: var(--tui-color-bg-subtle);
+  color: var(--atlas-text-muted);
+}
+
+.month__cell--week {
+  min-height: var(--tui-spacing-48);
+}
+
+.month__num {
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: var(--tui-spacing-6);
+  height: var(--tui-spacing-6);
+  border: 0;
+  background: transparent;
+  border-radius: var(--tui-radius-full);
+  font: inherit;
+  font-size: var(--tui-font-size-xs);
+  cursor: pointer;
+  color: inherit;
+}
+
+.month__num:hover {
+  background: var(--tui-color-bg-muted);
+}
+
+.month__num--today {
+  background: var(--atlas-accent);
+  color: var(--atlas-on-accent);
+}
+
+.month__num--today:hover {
+  background: var(--atlas-accent-hover);
+}
+
+.event-chip {
+  display: block;
+  width: 100%;
+  padding: var(--tui-spacing-0_5) var(--tui-spacing-1_5);
+  border: 0;
+  border-left: var(--tui-border-width-2) solid var(--atlas-accent);
+  border-radius: var(--tui-radius-sm);
+  font: inherit;
+  font-size: var(--tui-font-size-2xs);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--tui-color-bg-muted);
+  color: var(--atlas-text);
+}
+
+.event-chip:hover {
+  background: var(--atlas-accent-subtle);
+}
+
+.event-chip--holiday {
+  border-left-color: var(--tui-color-success-500);
+}
+
+.event-chip--interview {
+  border-left-color: var(--atlas-accent-2);
+}
+
+.event-chip--birthday {
+  border-left-color: var(--atlas-accent-3);
+}
+
+.event-chip--leave {
+  border-left-color: var(--atlas-accent-4);
+}
+
+.event-more {
+  font-size: var(--tui-font-size-2xs);
+  color: var(--atlas-text-muted);
+  padding-left: var(--tui-spacing-1_5);
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda__day {
+  display: grid;
+  grid-template-columns: var(--tui-spacing-28) 1fr;
+  gap: var(--tui-spacing-4);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.agenda__day:last-child {
+  border-bottom: 0;
+}
+
+.agenda__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-2);
+}
+
+/* ---------- Reports / settings ---------- */
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-5);
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+}
+
+a.report-card:hover {
+  border-color: var(--atlas-accent-light);
+  box-shadow: var(--tui-shadow-md);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tui-spacing-4);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  border-bottom: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-3);
+  padding: var(--tui-spacing-4) var(--tui-spacing-5);
+  border-top: var(--tui-border-width-1) solid var(--atlas-border);
+}
+
+.save-note {
+  color: var(--tui-color-success-700);
+  font-size: var(--tui-font-size-sm);
+}
+
+.salary-bar {
+  display: flex;
+  height: var(--tui-spacing-3);
+  border-radius: var(--tui-radius-full);
+  overflow: hidden;
+  background: var(--tui-color-bg-muted);
+}
+
+.salary-bar__seg {
+  height: 100%;
+  background: var(--series);
+  width: calc(var(--value, 0) * 1%);
+}
+
+.masked {
+  letter-spacing: var(--tui-tracking-widest);
+  color: var(--atlas-text-muted);
+}
+
+.balance-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-1);
+  min-width: var(--tui-spacing-32);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 1536px) {
+  :root {
+    --atlas-gutter: var(--tui-spacing-8);
+  }
+}
+
+@media (max-width: 1023px) {
+  .org-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root {
+    --atlas-gutter: var(--tui-spacing-5);
+  }
+}
+
+@media (max-width: 767px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root {
+    --atlas-gutter: var(--tui-spacing-4);
+  }
+
+  .stat-card {
+    padding: var(--tui-spacing-4);
+  }
+
+  .stat-card__icon {
+    display: none;
+  }
+
+  .global-search {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .app-header__spacer {
+    display: none;
+  }
+
+  .app-header__actions .icon-btn[aria-label="Help"] {
+    display: none;
+  }
+
+  .app-header {
+    overflow: hidden;
+  }
+
+  .app-header {
+    gap: var(--tui-spacing-2);
+    padding: 0 var(--tui-spacing-3);
+  }
+
+  .app-header__ws,
+  .brand__text,
+  .user-btn__text {
+    display: none;
+  }
+
+  .toolbar__search,
+  .toolbar__filter {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-spacing-1);
+  }
+
+  .kv dd {
+    margin-bottom: var(--tui-spacing-2);
+  }
+
+  .month__cell {
+    min-height: var(--tui-spacing-16);
+  }
+
+  .agenda__day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-spacing-2);
+  }
+
+  .sticky-footer {
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+
+  .sticky-footer>* {
+    flex: 1 1 auto;
+  }
+}
+
+.kv__row {
+  display: contents;
+}
+
+.legend--list {
+  list-style: none;
+  flex-direction: column;
+  gap: var(--tui-spacing-2);
+}
+
+/* ---------- Theme controls ---------- */
+.menu-panel--wide {
+  min-width: var(--tui-spacing-64);
+  padding: var(--tui-spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-4);
+}
+
+.menu-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-2);
+}
+
+.seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tui-spacing-1_5);
+  transition: background-color var(--tui-duration-fast, 120ms) var(--tui-ease-in-out), color var(--tui-duration-fast, 120ms) var(--tui-ease-in-out);
+}
+
+.seg__btn:not(.seg__btn--active):hover {
+  color: var(--atlas-text);
+}
+
+.seg__btn:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Calendar page layout ---------- */
+.cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tui-spacing-80);
+  gap: var(--tui-spacing-4);
+  align-items: start;
+}
+
+.cal-layout__side {
+  gap: var(--tui-spacing-4);
+}
+
+.cal-layout__side .cal-layout__nav.tui-calendar {
+  display: flex;
+  width: 100%;
+}
+
+@media (max-width: 1279px) {
+  .cal-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ---------- Theme colours everywhere ----------
+ * A colour theme is four TantuUI scales (c1..c4, see theme.generated.css). c1 is written into brand-primary and
+ * c2 into brand-tertiary, so components using intent="primary" or "tertiary" follow the theme automatically; the rules below cover parts that stay neutral
+ * (resting field borders, focus rings, links, table headers, menus). */
+body {
+  --tui-color-focus-ring: var(--atlas-accent);
+  --tui-color-border-focus: var(--atlas-accent);
+  --tui-color-text-link: var(--atlas-accent);
+  --tui-color-text-link-hover: var(--atlas-accent-hover);
+  /* Table header is neutral in every theme; only row hover follows the theme. */
+  --tui-table-header-bg: var(--tui-color-surface-secondary);
+}
+
+/* Fields: calm neutral border at rest, accent on hover and focus. */
+body .tui-input--primary.tui-input--outline,
+body .tui-textarea--primary.tui-textarea--outline {
+  border-color: var(--tui-color-border-strong);
+}
+
+body .tui-input--primary.tui-input--outline:hover:not(.tui-input--disabled),
+body .tui-textarea--primary.tui-textarea--outline:hover:not(.tui-textarea--disabled) {
+  border-color: var(--atlas-accent);
+}
+
+body .tui-input--primary:focus-within,
+body .tui-textarea--primary:focus-within {
+  border-color: var(--atlas-accent);
+  box-shadow: 0 0 0 var(--tui-border-width-2) var(--atlas-accent-light);
+}
+
+body .tui-input--primary:has(.tui-input__native:focus-visible) {
+  --tui-ring-color: var(--atlas-accent);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent-hover);
+}
+
+.icon-btn:hover,
+.user-btn:hover {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent-hover);
+}
+
+.nav-link:hover {
+  background: var(--atlas-accent-subtle);
+}
+
+.list__item--link:hover {
+  background: var(--atlas-accent-subtle);
+}
+
+.seg__btn--active {
+  color: var(--atlas-accent-hover);
+}
+
+::selection {
+  background: var(--atlas-accent-light);
+}
+
+input[type="range"] {
+  accent-color: var(--atlas-accent);
+}
+
+body .tui-input--primary.tui-input--soft,
+body[data-theme="dark"] .tui-input--primary.tui-input--soft,
+body[data-theme="dark"] .tui-input--primary.tui-input--outline,
+body[data-theme="dark"] .tui-textarea--primary.tui-textarea--outline {
+  border-color: var(--tui-color-border-default);
+}
+
+body[data-theme="dark"] .tui-input--primary.tui-input--outline:hover:not(.tui-input--disabled) {
+  border-color: var(--atlas-accent);
+}
+
+body .tui-input--primary.tui-input--soft:focus-within,
+body[data-theme="dark"] .tui-input--primary:focus-within {
+  border-color: var(--atlas-accent);
+}
+
+/* ---------- Four-colour theme roles ----------
+ * c1 primary: actions, active nav, focus, links, first chart series.
+ * c2 secondary: secondary/table actions, table header, second series.
+ * c3/c4 tertiary and accent: highlights, avatars, KPI icons, calendar categories, remaining series. */
+.brand__mark {
+  background: linear-gradient(135deg, var(--atlas-accent), var(--atlas-accent-3));
+}
+
+.nav-link--active {
+  box-shadow: inset var(--tui-border-width-2) 0 0 var(--atlas-accent);
+}
+
+.nav-link--active svg {
+  color: var(--atlas-accent);
+}
+
+.nav-group__title {
+  color: var(--atlas-accent-2);
+}
+
+.app-header {
+  border-bottom-color: var(--atlas-accent-2-subtle);
+}
+
+.stat-card:nth-child(4n + 1) .stat-card__icon {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent);
+}
+
+.stat-card:nth-child(4n + 2) .stat-card__icon {
+  background: var(--atlas-accent-2-subtle);
+  color: var(--atlas-accent-2);
+}
+
+.stat-card:nth-child(4n + 3) .stat-card__icon {
+  background: var(--atlas-accent-3-subtle);
+  color: var(--atlas-accent-3);
+}
+
+.stat-card:nth-child(4n + 4) .stat-card__icon {
+  background: var(--atlas-accent-4-subtle);
+  color: var(--atlas-accent-4);
+}
+
+.stat-card:nth-child(4n + 1) {
+  border-top: var(--tui-border-width-2) solid var(--atlas-accent);
+}
+
+.stat-card:nth-child(4n + 2) {
+  border-top: var(--tui-border-width-2) solid var(--atlas-accent-2);
+}
+
+.stat-card:nth-child(4n + 3) {
+  border-top: var(--tui-border-width-2) solid var(--atlas-accent-3);
+}
+
+.stat-card:nth-child(4n + 4) {
+  border-top: var(--tui-border-width-2) solid var(--atlas-accent-4);
+}
+
+.avatar {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent-hover);
+}
+
+.avatar--c1,
+.avatar--c5 {
+  background: var(--atlas-accent-2-subtle);
+  color: var(--atlas-accent-2-strong);
+}
+
+.avatar--c2 {
+  background: var(--atlas-accent-3-subtle);
+  color: var(--atlas-accent-3);
+}
+
+.avatar--c3 {
+  background: var(--atlas-accent-4-subtle);
+  color: var(--atlas-accent-4);
+}
+
+.avatar--c4 {
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent);
+}
+
+.timeline {
+  border-left-color: var(--atlas-accent-2-subtle);
+}
+
+.timeline__item::before {
+  background: var(--atlas-accent-2);
+}
+
+/* .tui-input, .tui-select, .tui-textarea { --tui-ring-color: var(--atlas-accent); } */
+/* Theme picker */
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tui-spacing-2);
+}
+
+.palette {
+  display: flex;
+  align-items: center;
+  gap: var(--tui-spacing-2);
+  padding: var(--tui-spacing-2);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-md);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  font: inherit;
+  font-size: var(--tui-font-size-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.palette:hover {
+  border-color: var(--atlas-accent-light);
+}
+
+.palette:focus-visible {
+  outline: var(--tui-border-width-2) solid var(--atlas-accent);
+  outline-offset: var(--tui-border-width-2);
+}
+
+.palette--active {
+  border-color: var(--atlas-accent);
+  background: var(--atlas-accent-subtle);
+}
+
+.palette__dots {
+  display: inline-flex;
+  flex: none;
+}
+
+.palette__dot {
+  width: var(--tui-spacing-3_5);
+  height: var(--tui-spacing-3_5);
+  border-radius: var(--tui-radius-full);
+  border: var(--tui-border-width-2) solid var(--atlas-surface);
+  margin-left: calc(var(--tui-spacing-1) * -1);
+}
+
+.palette__dot:first-child {
+  margin-left: 0;
+}
+
+.palette__label {
+  flex: 1;
+}
+
+.chart__dot--alt {
+  stroke: var(--atlas-series-1);
+}
+
+.chart__bar[class*="series-"] {
+  fill: var(--series);
+}
+
+/* ---------- Floating layers ----------
+ * TantuUI portals dropdown, date-picker and popover panels to <body> at --tui-z-dropdown (1000), which is below the
+ * sticky header (--tui-z-sticky) and dialogs (--tui-z-modal). Lift them to the popover layer so they always sit on top. */
+.tui-dropdown__popover,
+.tui-datepicker__popup,
+.tui-popover {
+  z-index: var(--tui-z-popover);
+}
+
+/* ---------- Page header actions: keep controls on one row ---------- */
+/* ---------- Appearance popover ---------- */
+.menu-panel--wide {
+  width: min(var(--tui-spacing-96), calc(100vw - var(--tui-spacing-8)));
+  min-width: 0;
+}
+
+.menu-panel--wide .seg {
+  display: flex;
+}
+
+.menu-panel--wide .seg__btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.menu-panel--wide .palettes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.palette__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Table: neutral header, themed row hover ----------
+ * Header background is a fixed neutral surface in every theme (light and dark).
+ * Row hover is a light grey with a small amount of the primary theme colour (c1) mixed in.
+ * Selectors match or beat TantuUI's own hover rules, which otherwise use the secondary (brand-tertiary) colour. */
+body .tui-table__header,
+body .tui-table__header-cell {
+  background-color: var(--tui-color-surface-secondary);
+}
+
+body .tui-table__header-cell,
+body .tui-table__header-cell-title {
+  color: var(--atlas-text);
+}
+
+body .tui-table__header-cell--sortable:hover {
+  background-color: color-mix(in srgb, var(--tui-color-surface-secondary) 85%, var(--atlas-text));
+}
+
+body .tui-table--hoverable .tui-table__body .tui-table__row:hover .tui-table__cell,
+body .tui-table--hoverable .tui-table__body .tui-table__row:hover .tui-table__row-label {
+  background-color: var(--atlas-row-hover);
+}
+
+body[data-theme="dark"] .tui-table--hoverable .tui-table__body .tui-table__row:hover .tui-table__cell,
+body[data-theme="dark"] .tui-table--hoverable .tui-table__body .tui-table__row:hover .tui-table__row-label {
+  background-color: var(--atlas-row-hover);
+}
+
+/* Row hover: light grey tinted by the theme (c1). Light mode mixes into a grey surface, dark mode into the dark surface. */
+:root,
+body {
+  --atlas-row-hover: color-mix(in srgb, var(--atlas-c1-600) 3%, var(--tui-color-surface-default));
+}
+
+body[data-theme="dark"] {
+  --atlas-row-hover: color-mix(in srgb, var(--atlas-c1-400) 5%, var(--tui-color-surface-default));
+}
+
+/* Sidebar groups spacing. */
+.sidebar>nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-spacing-4);
+}
+
+/* ---------- Org chart: centred top-down tree ----------
+ * Each <li> is a person with its reports in a nested <ul>. Connector lines are drawn with borders (::before/::after). */
+.org-scroll {
+  overflow-x: auto;
+  padding-bottom: var(--tui-spacing-2);
+}
+
+.org-chart {
+  --org-line: var(--tui-border-width-2) solid var(--atlas-border);
+  --org-gap: var(--tui-spacing-6);
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+}
+
+.org-chart ul {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding-top: var(--org-gap);
+}
+
+.org-chart li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: var(--org-gap) var(--tui-spacing-2) 0;
+}
+
+.org-chart>ul {
+  padding-top: 0;
+}
+
+.org-chart>ul>li {
+  padding-top: 0;
+}
+
+.org-chart li::before,
+.org-chart li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: var(--org-gap);
+  border-top: var(--org-line);
+}
+
+.org-chart li::after {
+  right: auto;
+  left: 50%;
+  border-left: var(--org-line);
+}
+
+.org-chart li:only-child::before,
+.org-chart li:only-child::after {
+  display: none;
+}
+
+.org-chart li:first-child::before,
+.org-chart li:last-child::after {
+  border: 0;
+}
+
+.org-chart li:last-child::before {
+  border-right: var(--org-line);
+  border-top-right-radius: var(--tui-radius-lg);
+}
+
+.org-chart li:first-child::after {
+  border-top-left-radius: var(--tui-radius-lg);
+}
+
+.org-chart>ul>li::before,
+.org-chart>ul>li::after {
+  display: none;
+}
+
+/* vertical line from a person down to the row of their reports */
+.org-chart ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--org-gap);
+  border-left: var(--org-line);
+}
+
+.org__node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tui-spacing-1);
+  position: relative;
+  z-index: var(--tui-z-raised);
+}
+
+.org__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tui-spacing-1);
+  width: var(--tui-spacing-44);
+  padding: var(--tui-spacing-3);
+  text-align: center;
+  background: var(--atlas-surface);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-radius: var(--tui-radius-lg);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.org__card:hover {
+  border-color: var(--atlas-accent-light);
+  box-shadow: var(--tui-shadow-sm);
+}
+
+.org__card--selected {
+  border-color: var(--atlas-accent);
+  background: var(--atlas-accent-subtle);
+}
+
+.org__card .person__text {
+  align-items: center;
+  max-width: 100%;
+}
+
+.org__reports {
+  font-size: var(--tui-font-size-xs);
+  color: var(--atlas-text-muted);
+}
+
+.org__toggle {
+  display: grid;
+  place-items: center;
+  width: var(--tui-spacing-6);
+  height: var(--tui-spacing-6);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  background: var(--atlas-surface);
+  border-radius: var(--tui-radius-full);
+  cursor: pointer;
+  color: var(--atlas-text-muted);
+}
+
+.org__toggle:hover {
+  color: var(--atlas-accent);
+  border-color: var(--atlas-accent);
+}
+
+.org__toggle--open svg {
+  transform: rotate(180deg);
+}
+
+/* ---------- Section titles with icon ---------- */
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tui-spacing-2_5);
+  min-width: 0;
+}
+
+.section-title__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tui-spacing-8);
+  height: var(--tui-spacing-8);
+  border-radius: var(--tui-radius-md);
+  background: var(--atlas-accent-subtle);
+  color: var(--atlas-accent);
+}
+
+.section-title__icon--2 {
+  background: var(--atlas-accent-2-subtle);
+  color: var(--atlas-accent-2);
+}
+
+.section-title__icon--3 {
+  background: var(--atlas-accent-3-subtle);
+  color: var(--atlas-accent-3);
+}
+
+.section-title__icon--4 {
+  background: var(--atlas-accent-4-subtle);
+  color: var(--atlas-accent-4);
+}
+
+/* ---------- Overview layout fixes ---------- */
+/* Rows with actions: actions drop under the text when the card is narrow instead of squeezing the name. */
+.list__item--wrap {
+  flex-wrap: wrap;
+}
+
+.list__item--wrap .list__main {
+  flex: 1 1 var(--tui-spacing-44);
+}
+
+.list__item--wrap .list__actions {
+  margin-left: auto;
+}
+
+.section-title__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.donut-wrap {
+  justify-content: center;
+  min-height: var(--tui-spacing-48);
+}
+
+/* ---------- Overview rows ----------
+ * Row 2: wide trend chart + narrow donut card (the donut needs less room than the line chart).
+ * Row 3: three equal cards. Below 1280px the trio becomes two columns with the last card full width; below 768px one column. */
+.list__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--tui-spacing-1);
+  flex: none;
+}
+
+@media (max-width: 1279px) {}
+
+/* ---------- Form fields: white background ---------- */
+body .tui-input,
+body .tui-input.tui-input--soft,
+body .tui-input.tui-input--outline,
+body .tui-textarea,
+body .tui-textarea.tui-textarea--soft,
+body .tui-textarea.tui-textarea--outline,
+body .tui-select,
+body .tui-select.tui-select--soft,
+body .tui-select.tui-select--outline {
+  background-color: var(--atlas-surface);
+}
+
+body .tui-input--disabled,
+body .tui-textarea--disabled,
+body .tui-select--disabled {
+  background-color: var(--tui-color-bg-muted);
+}
+
+/* Block-level stacks (sections, form groups, panels) get breathing room; text stacks (title + subtitle) stay tight. */
+.org-preview-actions {
+  margin-top: var(--tui-spacing-1);
+}
+
+/* Dropdowns inside inline rows keep a sensible width instead of filling the row. */
+/* Lists inside drawers/dialogs: the modal body already pads the sides, so rows add none. */
+.list--bare .list__item {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Tooltip content shown in a Popover (hover/focus tips). */
+.tip-popover {
+  display: block;
+  background: var(--tui-color-brand-black-900);
+  color: var(--tui-color-white);
+  border-radius: var(--tui-radius-md);
+  box-shadow: var(--tui-shadow-md);
+  padding: var(--tui-spacing-1_5) var(--tui-spacing-3);
+  white-space: nowrap;
+  pointer-events: none;
+}

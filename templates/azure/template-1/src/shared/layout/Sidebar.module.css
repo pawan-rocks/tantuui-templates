@@ -1,0 +1,125 @@
+/* Desktop (lg+): sticky rail that collapses to icons. Mobile: off-canvas drawer. */
+.aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 15rem;
+  flex-shrink: 0;
+  /* Above the sticky header so collapsed tooltips are not hidden behind it */
+  z-index: calc(var(--tui-z-sticky) + 1);
+  transition: width 0.2s ease;
+}
+.collapsed {
+  width: 4.5rem;
+}
+
+.item {
+  position: relative;
+}
+
+/* Round toggle that straddles the sidebar's right border, level with the logo */
+.edgeToggle {
+  position: absolute;
+  top: 1.25rem;
+  right: -0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--tui-color-coal-200);
+  border-radius: 9999px;
+  background: var(--tui-color-white);
+  color: var(--tui-color-coal-600);
+  box-shadow: var(--tui-shadow-xs);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.edgeToggle:hover {
+  background: var(--tui-color-indigo-50);
+  color: var(--tui-color-indigo-700);
+}
+.edgeToggle:focus-visible {
+  outline: 2px solid var(--tui-color-indigo-600);
+  outline-offset: 2px;
+}
+
+.tip {
+  display: none;
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .collapsed .label {
+    display: none;
+  }
+  .collapsed .item {
+    justify-content: center;
+  }
+  /* Nav name shown on hover/keyboard focus when collapsed */
+  .collapsed .tip {
+    display: block;
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--tui-color-coal-900);
+    color: #fff;
+    font-size: var(--tui-font-size-xs);
+    white-space: nowrap;
+    box-shadow: var(--tui-shadow-tooltip);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    z-index: var(--tui-z-tooltip);
+  }
+  .collapsed .item:hover .tip,
+  .collapsed .item:focus-visible .tip {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .aside {
+    position: fixed;
+    left: 0;
+    z-index: var(--tui-z-modal);
+    width: 16rem;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .open {
+    transform: none;
+    box-shadow: var(--tui-shadow-modal);
+  }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--tui-z-overlay);
+    background: rgb(15 23 42 / 0.4);
+  }
+  .edgeToggle {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobileOnly {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aside {
+    transition: none;
+  }
+}
