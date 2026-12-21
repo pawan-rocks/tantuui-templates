@@ -26,21 +26,21 @@ export const TEMPLATES: TemplateEntry[] = [
     category: "hrms",
     categoryName: "HRMS",
     id: "template-1",
-    name: "TantuUI-HRMS",
-    description: "HR admin workspace with sidebar, header, dashboards and employee management",
+    name: "HR Admin Workspace",
+    description: "A complete HR admin workspace with a collapsible sidebar and header, light and dark themes, and an overview dashboard with stats and charts. It covers employees, departments, attendance, time, leave, payroll, recruitment, performance, documents, reports, a shared calendar and settings, with searchable, filterable and paginated tables.",
     port: 5201,
-    stack: ["React 19", "TypeScript", "Vite", "React Router", "TantuUI", "TantuUI Calendar"],
+    stack: ["React 19", "TypeScript", "Vite", "React Router", "TantuUI Token (Design System)", "TantuUI React", "TantuUI Calendar", "Responsive Design"],
   },
   {
     category: "azure",
     categoryName: "Azure",
     id: "template-1",
-    name: "Task Dashboard",
-    description: "Task management workspace with kanban, calendar, analytics, documents and team pages",
+    name: "Task Management Dashboard",
+    description: "A task and project management workspace built on Next.js. It includes an overview dashboard, tasks with board and calendar views and task detail pages, projects, analytics charts, messages, documents, team and settings pages, with a responsive sidebar layout.",
     port: 5202,
     framework: "next",
-    stack: ["Next.js 16", "React 19", "TypeScript", "TantuUI", "TantuUI Calendar", "Highcharts"],
-  },
+    stack: ["Next.js 16", "React 19", "TypeScript","TantuUI Token (Design System)", "TantuUI React", "TantuUI Calendar", "Highcharts", "Responsive Design"],
+  }
 ];
 
 export const templatePath = (t: TemplateEntry) => `/${t.category}/${t.id}/`;
