@@ -67,6 +67,8 @@ export function AuditSection() {
         rowKey="id"
         size="sm"
         noun="events"
+        fit="screen"
+        perPageKey="settings-audit"
         renderCard={(a) => (
           <>
             <div className="tui-flex tui-items-start tui-justify-between tui-gap-2">

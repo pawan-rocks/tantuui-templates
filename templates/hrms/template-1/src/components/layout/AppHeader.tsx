@@ -107,34 +107,6 @@ function UserMenu() {
   );
 }
 
-/** Icon link back to the master catalog, with a hover/focus tip on the TantuUI Popover. Only shown under the master app (/<category>/<id>/). */
-function BackToCatalog() {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const [tip, setTip] = useState(false);
-  const category = import.meta.env.BASE_URL.split("/").filter(Boolean)[0];
-  if (!category) return null;
-  return (
-    <>
-      {/* Plain anchor: the master is a different app, so this is a full page load. */}
-      <a
-        ref={ref}
-        href={`/${category}`}
-        className="icon-btn"
-        aria-label="Back to templates"
-        onMouseEnter={() => setTip(true)}
-        onMouseLeave={() => setTip(false)}
-        onFocus={() => setTip(true)}
-        onBlur={() => setTip(false)}
-      >
-        <Icon name="chevronLeft" />
-      </a>
-      <Popover triggerRef={ref} isOpen={tip} placement="bottom-start" offset={6} closeOnOutsideClick={false} closeOnEscape={false}>
-        <Text as="span" size="xs" weight="medium" color="white" className="tip-popover">Back to templates</Text>
-      </Popover>
-    </>
-  );
-}
-
 export function AppHeader({
   showMenuButton, onMenu, onToggleSidebar, canCollapse,
 }: {
@@ -152,7 +124,6 @@ export function AppHeader({
 
   return (
     <header className="app-header">
-      <BackToCatalog />
       {showMenuButton ? (
         <button type="button" className="icon-btn" aria-label="Open navigation" onClick={onMenu}><Icon name="menu" /></button>
       ) : canCollapse ? (

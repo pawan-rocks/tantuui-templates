@@ -1617,6 +1617,68 @@ a.report-card:hover {
 .cal-layout__main .tcal { --tcal-outer-border: transparent; border: 0; border-radius: 0; }
 .cal-layout__main .tcal-host { flex: 1; min-height: 0; }
 
+/* ---------- Calendar event popup (built-in view / edit form of @tantuui/calendar-pro) ----------
+   Follows the app theme: accent, text, surfaces and borders come from the Atlas roles, so it
+   matches every palette and dark mode. The event's own colour (--ev-color, set by the library)
+   draws a strip on top and tints the type badge. */
+.tcal {
+  --tcal-accent: var(--atlas-accent);
+  --tcal-accent-fg: var(--atlas-on-accent);
+  --tcal-surface: var(--atlas-surface);
+  --tcal-fg: var(--atlas-text);
+  --tcal-muted: var(--atlas-text-muted);
+  --tcal-border: var(--atlas-border);
+  --tcal-shadow-modal: var(--tui-shadow-xl);
+}
+.tcal .tcal-modal--event.is-view { width: min(28rem, 100%); }
+.tcal .tcal-modal--event {
+  gap: var(--tui-spacing-1);
+  padding: var(--tui-spacing-3) var(--tui-spacing-4) var(--tui-spacing-4) var(--tui-spacing-5);
+  border: var(--tui-border-width-1) solid var(--atlas-border);
+  border-top: var(--tui-spacing-1) solid var(--ev-color, var(--atlas-accent));
+  border-radius: var(--tui-radius-xl);
+}
+/* Header: the library's label ("Event" / "Edit event") stays on the left, level with the
+   Edit / Delete / Close icons on the right. Tighter spacing under it than the library default. */
+.tcal .tcal-modal--event .tcal-pop__head { min-height: var(--tui-spacing-8); margin-bottom: 0; }
+.tcal .tcal-modal--event .tcal-pop__head .tcal-modal__title { margin: 0; line-height: var(--tui-spacing-8); }
+.tcal .tcal-modal--event.is-view .tcal-pop__row--title { padding-top: 0; }
+.tcal .tcal-modal--event.is-view .tcal-pop__row--title .tcal-pop__icon { min-height: calc(var(--tui-font-size-lg) * var(--tui-leading-tight)); }
+.tcal .tcal-modal--event .tcal-pop__head { gap: var(--tui-spacing-1); }
+.tcal .tcal-modal--event .tcal-btn--icon {
+  width: var(--tui-spacing-8);
+  height: var(--tui-spacing-8);
+  border-radius: var(--tui-radius-full);
+  color: var(--atlas-text-muted);
+}
+.tcal .tcal-modal--event .tcal-btn--icon:hover { background: var(--tui-color-bg-muted); color: var(--atlas-text); }
+.tcal .tcal-modal--event .tcal-btn--icon[aria-label^="Delete"]:hover { background: var(--tui-color-danger-50); color: var(--tui-color-danger-600); }
+/* Title row: round colour dot, bigger title, badge tinted with the event colour. */
+.tcal .tcal-modal--event .tcal-pop__swatch::before { border-radius: var(--tui-radius-full); }
+.tcal .tcal-modal--event .tcal-pop__view-title {
+  font-size: var(--tui-font-size-lg);
+  font-weight: var(--tui-font-weight-semibold);
+  line-height: var(--tui-leading-tight);
+}
+.tcal .tcal-modal--event .tcal-pop__badge {
+  margin-top: var(--tui-spacing-1_5);
+  padding: var(--tui-spacing-0_5) var(--tui-spacing-2);
+  border-radius: var(--tui-radius-full);
+  background: color-mix(in srgb, var(--ev-color, var(--atlas-accent)) 14%, transparent);
+  /* Mixed with the text colour so dark event colours stay readable in dark mode */
+  color: color-mix(in srgb, var(--ev-color, var(--atlas-accent)) 70%, var(--atlas-text));
+  font-size: var(--tui-font-size-xs);
+  font-weight: var(--tui-font-weight-semibold);
+}
+/* Detail rows: muted icons, readable text, a line above the first detail. */
+.tcal .tcal-modal--event .tcal-pop__view .tcal-pop__row--view + .tcal-pop__row--view { border-top: 0; }
+.tcal .tcal-modal--event .tcal-pop__view .tcal-pop__row--title { padding-bottom: var(--tui-spacing-3); margin-bottom: var(--tui-spacing-1); border-bottom: var(--tui-border-width-1) solid var(--atlas-border); }
+.tcal .tcal-modal--event .tcal-pop__icon { color: var(--atlas-text-muted); }
+.tcal .tcal-modal--event .tcal-pop__text { font-size: var(--tui-font-size-sm); color: var(--atlas-text); }
+.tcal .tcal-modal--event .tcal-pop__when-main { font-weight: var(--tui-font-weight-medium); }
+.tcal .tcal-modal--event .tcal-pop__desc-text { color: var(--atlas-text-subtle); white-space: pre-line; }
+
+
 .cal-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2249,6 +2311,18 @@ body .tui-select--disabled {
   padding-left: 0;
   padding-right: 0;
 }
+/* Floating "back to all templates" button, bottom-right (same spot as on the master page). */
+.back-fab {
+  position: fixed;
+  inset-block-end: var(--tui-spacing-6);
+  inset-inline-end: var(--tui-spacing-6);
+  z-index: var(--tui-z-sticky);
+  width: var(--tui-spacing-12);
+  height: var(--tui-spacing-12);
+  border-radius: var(--tui-radius-full);
+  box-shadow: var(--tui-shadow-lg);
+}
+.back-fab:hover { box-shadow: var(--tui-shadow-xl); }
 /* Tooltip content shown in a Popover (hover/focus tips). */
 .tip-popover {
   display: block;

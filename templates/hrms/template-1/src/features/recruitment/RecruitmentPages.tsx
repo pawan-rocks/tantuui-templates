@@ -151,10 +151,11 @@ const addHour = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h >= 23 ? "23:59" : `${String(h + 1).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
+const MODES: Interview["mode"][] = ["Video", "Onsite", "Phone"];
 type InterviewRow = Interview & { candidate: string; job: string; interviewer: string };
 
 export function InterviewsPage() {
-  const { interviews, candidates, nameOf } = useDemoData();
+  const { interviews, candidates, nameOf, updateInterview, removeInterview } = useDemoData();
 
   const rows: InterviewRow[] = useMemo(
     () =>
@@ -172,7 +173,20 @@ export function InterviewsPage() {
   );
   return (
     <section className="card">
-      <EventCalendar events={events} eventTypes={{ interview: { label: "Interview", color: "info" } }} views={["month", "week", "agenda"]} />
+      {/* New interviews need a candidate and a job, so they are scheduled from the pipeline, not here. */}
+      <EventCalendar
+        events={events}
+        eventTypes={{ interview: { label: "Interview", color: "info" } }}
+        views={["month", "week", "agenda"]}
+        creatable={false}
+        onEventUpdate={(e) => {
+          const prev = interviews.find((i) => i.id === e.id);
+          if (!prev) return;
+          const mode = MODES.find((m) => m === e.location?.trim()) ?? prev.mode;
+          updateInterview({ ...prev, date: e.start.slice(0, 10), time: e.allDay ? prev.time : e.start.slice(11, 16) || prev.time, mode });
+        }}
+        onEventDelete={(e) => removeInterview(e.id)}
+      />
     </section>
   );
 }

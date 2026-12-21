@@ -1,0 +1,87 @@
+@use "mixins" as *;
+
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.container { width: 100%; max-width: calc(var(--tui-spacing-96) * 3.5); margin-inline: auto; padding-inline: var(--tui-spacing-4); @include up($md) { padding-inline: var(--tui-spacing-6); } }
+.main { flex: 1; display: flex; flex-direction: column; gap: var(--tui-spacing-10); padding-block: var(--tui-spacing-4) var(--tui-spacing-12); @include up($md) { padding-block: var(--tui-spacing-6) var(--tui-spacing-16); } }
+
+.logo {
+  display: inline-flex; align-items: center; gap: var(--tui-spacing-2); color: var(--ts-primary);
+  font-size: var(--tui-font-size-xl); font-weight: var(--tui-font-weight-bold); white-space: nowrap;
+  &:hover { text-decoration: none; }
+  &__mark { display: inline-grid; place-items: center; width: var(--tui-spacing-8); height: var(--tui-spacing-8); border-radius: var(--tui-radius-lg); background: var(--ts-primary); color: var(--ts-on-primary); font-size: var(--tui-font-size-base); }
+}
+
+.header {
+  position: sticky; top: 0; z-index: var(--tui-z-sticky); background: var(--ts-background);
+  border-bottom: var(--tui-border-width-1) solid var(--ts-border);
+  &__bar { display: flex; align-items: center; gap: var(--tui-spacing-2); min-height: var(--tui-spacing-16); @include up($lg) { gap: var(--tui-spacing-6); } }
+  &__burger { @include up($lg) { display: none; } }
+  &__search { display: none; flex: 1; max-width: calc(var(--tui-spacing-96) * 1.2); margin-left: auto; @include up($md) { display: block; } }
+  &__actions { display: flex; align-items: center; gap: var(--tui-spacing-1); margin-left: auto; @include up($md) { margin-left: 0; } }
+  &__user { display: none; @include up($md) { display: inline-flex; } }
+}
+.icon-link {
+  position: relative; display: inline-grid; place-items: center; width: var(--tui-spacing-10); height: var(--tui-spacing-10);
+  border-radius: var(--tui-radius-full); color: var(--ts-text);
+  &:hover { background: var(--ts-surface); text-decoration: none; }
+}
+.badge {
+  position: absolute; top: 0; right: 0; min-width: var(--tui-spacing-4); height: var(--tui-spacing-4); padding-inline: var(--tui-spacing-1);
+  display: inline-grid; place-items: center; border-radius: var(--tui-radius-full);
+  background: var(--ts-accent); color: var(--tui-color-white); font-size: var(--tui-font-size-3xs); font-weight: var(--tui-font-weight-bold);
+}
+.nav {
+  display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: var(--tui-spacing-2) var(--tui-spacing-4) var(--tui-spacing-4);
+  background: var(--ts-background); border-bottom: var(--tui-border-width-1) solid var(--ts-border); box-shadow: var(--tui-shadow-md);
+  &.is-open { display: flex; }
+  a { padding: var(--tui-spacing-3) var(--tui-spacing-2); color: var(--ts-text); font-weight: var(--tui-font-weight-medium); &:hover { text-decoration: none; color: var(--ts-primary); } &.active { color: var(--ts-primary); } }
+  .nav__sale { color: var(--ts-accent); }
+  @include up($lg) {
+    display: flex; position: static; flex-direction: row; gap: var(--tui-spacing-1); padding: 0; border: 0; box-shadow: none; background: none;
+    a { padding: var(--tui-spacing-2) var(--tui-spacing-3); border-radius: var(--tui-radius-md); &.active { background: var(--ts-primary-soft); } }
+  }
+}
+
+.footer {
+  background: var(--ts-surface); border-top: var(--tui-border-width-1) solid var(--ts-border); padding-top: var(--tui-spacing-10);
+  &__grid { display: grid; gap: var(--tui-spacing-8); grid-template-columns: minmax(0, 1fr); @include up($md) { grid-template-columns: 2fr 1fr 1fr 1.5fr; } }
+  p { margin-top: var(--tui-spacing-3); color: var(--ts-text-muted); max-width: calc(var(--tui-spacing-96) * 0.9); }
+  h4 { margin-bottom: var(--tui-spacing-3); }
+  ul { display: flex; flex-direction: column; gap: var(--tui-spacing-2); }
+  li a { color: var(--ts-text-muted); }
+  &__promise li { display: flex; align-items: center; gap: var(--tui-spacing-2); color: var(--ts-text-muted); }
+  &__legal { padding-block: var(--tui-spacing-6); color: var(--ts-text-muted); font-size: var(--tui-font-size-sm); }
+}
+
+// Bottom tab bar, only on small screens (mirrors the mobile designs).
+.tabbar {
+  position: fixed; inset: auto 0 0 0; z-index: var(--tui-z-sticky); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--ts-background); border-top: var(--tui-border-width-1) solid var(--ts-border); padding-block: var(--tui-spacing-1);
+  @include up($md) { display: none; }
+  a { display: flex; flex-direction: column; align-items: center; gap: var(--tui-spacing-0_5); padding: var(--tui-spacing-1); color: var(--ts-text-muted); font-size: var(--tui-font-size-2xs); &:hover { text-decoration: none; } &.active { color: var(--ts-primary); font-weight: var(--tui-font-weight-semibold); } }
+  &__icon { position: relative; display: inline-flex; }
+}
+
+.toast {
+  position: fixed; z-index: var(--tui-z-toast); left: 50%; bottom: calc(var(--tui-spacing-16) + var(--tui-spacing-4)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--tui-spacing-2); padding: var(--tui-spacing-3) var(--tui-spacing-5);
+  background: var(--ts-text); color: var(--ts-background); border-radius: var(--tui-radius-full); box-shadow: var(--tui-shadow-lg); font-size: var(--tui-font-size-sm);
+  &[hidden] { display: none; }
+  @include up($md) { bottom: var(--tui-spacing-8); }
+}
+
+// Marketplace header: promo strip, search bar, category sub navigation and mega menu.
+.header { &__top { display: none; justify-content: space-between; padding-block: var(--tui-spacing-1); font-size: var(--tui-font-size-xs); color: var(--ts-text-muted); @include up($md) { display: flex; } span { display: inline-flex; align-items: center; gap: var(--tui-spacing-1); } }
+  &__search { display: flex; flex: 1; gap: var(--tui-spacing-2); margin-left: 0; max-width: none; > :first-child { flex: 1; } @include down($md) { display: none; } }
+  &__wish { display: none; @include up($md) { display: inline-grid; } } }
+.subnav { display: none; border-top: var(--tui-border-width-1) solid var(--ts-border); @include up($lg) { display: block; }
+  &__bar { display: flex; align-items: center; gap: var(--tui-spacing-6); min-height: var(--tui-spacing-12); nav { display: flex; gap: var(--tui-spacing-5); } nav a { color: var(--ts-text); font-size: var(--tui-font-size-sm); font-weight: var(--tui-font-weight-medium); &:hover { color: var(--ts-primary); text-decoration: none; } } }
+  &__all { position: relative; } }
+.mega { position: absolute; top: 100%; left: 0; z-index: var(--tui-z-dropdown); display: grid; grid-template-columns: calc(var(--tui-spacing-64)) calc(var(--tui-spacing-96)); background: var(--ts-background); border: var(--tui-border-width-1) solid var(--ts-border); border-radius: var(--tui-radius-xl); box-shadow: var(--tui-shadow-xl); overflow: hidden;
+  &__cats a { display: flex; align-items: center; gap: var(--tui-spacing-3); padding: var(--tui-spacing-3) var(--tui-spacing-4); color: var(--ts-text); svg { margin-left: auto; } &.is-active, &:hover { background: var(--ts-primary-soft); color: var(--ts-primary); text-decoration: none; } }
+  &__panel { display: flex; flex-direction: column; gap: var(--tui-spacing-3); padding: var(--tui-spacing-5); border-left: var(--tui-border-width-1) solid var(--ts-border); ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tui-spacing-2); } a { color: var(--ts-text); &:hover { color: var(--ts-primary); } } }
+  &__panel .mega__all { margin-top: auto; display: inline-flex; align-items: center; gap: var(--tui-spacing-1); color: var(--ts-primary); font-weight: var(--tui-font-weight-semibold); } }
+.drawer { position: absolute; top: 100%; left: 0; right: 0; max-height: 80vh; overflow-y: auto; padding: var(--tui-spacing-4); background: var(--ts-background); border-bottom: var(--tui-border-width-1) solid var(--ts-border); box-shadow: var(--tui-shadow-lg); @include up($lg) { display: none; }
+  h2 { font-size: var(--tui-font-size-base); margin-bottom: var(--tui-spacing-2); } a { display: flex; align-items: center; gap: var(--tui-spacing-3); padding: var(--tui-spacing-3) var(--tui-spacing-2); color: var(--ts-text); svg { margin-left: auto; } }
+  &__links { margin-top: var(--tui-spacing-3); border-top: var(--tui-border-width-1) solid var(--ts-border); } }
+.footer__perks { display: grid; gap: var(--tui-spacing-3); grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: var(--tui-spacing-8); color: var(--ts-primary); @include up($md) { grid-template-columns: repeat(4, minmax(0, 1fr)); } span { display: flex; align-items: center; gap: var(--tui-spacing-2); color: var(--ts-text); font-size: var(--tui-font-size-sm); font-weight: var(--tui-font-weight-medium); } }

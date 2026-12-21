@@ -2,13 +2,13 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import {
   approvals as initialApprovals, calendarEvents as initialEvents, candidates as initialCandidates,
   departments as initialDepartments, documents as initialDocuments, employees as initialEmployees,
-  goals as initialGoals, interviews as initialInterviews, leaveRequests as initialLeave,
+  goals as initialGoals, holidays as initialHolidays, interviews as initialInterviews, leaveRequests as initialLeave,
   notifications as initialNotifications, reviews as initialReviews, settingsDefaults, shifts as initialShifts,
   currentUser, TODAY,
 } from "../../data/data";
 import type {
   ApprovalItem, AppNotification, CalendarEvent, Candidate, CandidateStage, Department, Employee,
-  Goal, GoalStatus, HrDocument, Interview, LeaveRequest, Review, SettingsDefaults, Shift,
+  Goal, GoalStatus, Holiday, HrDocument, Interview, LeaveRequest, Review, SettingsDefaults, Shift,
 } from "../../types";
 import { fullName } from "../../lib/format";
 
@@ -23,6 +23,7 @@ interface DemoData {
   approvals: ApprovalItem[];
   candidates: Candidate[];
   interviews: Interview[];
+  holidays: Holiday[];
   goals: Goal[];
   reviews: Review[];
   documents: HrDocument[];
@@ -47,6 +48,10 @@ interface DemoData {
   addEvent: (e: CalendarEvent) => void;
   updateEvent: (e: CalendarEvent) => void;
   removeEvent: (id: string) => void;
+  upsertHoliday: (h: Holiday) => void;
+  removeHoliday: (id: string) => void;
+  updateInterview: (i: Interview) => void;
+  removeInterview: (id: string) => void;
   upsertShift: (s: Shift) => void;
   markAllNotificationsRead: () => void;
   setSettings: (s: SettingsDefaults) => void;
@@ -60,7 +65,8 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   const [leaveRequests, setLeaveRequests] = useState(initialLeave);
   const [approvals, setApprovals] = useState(initialApprovals);
   const [candidates, setCandidates] = useState(initialCandidates);
-  const [interviews] = useState(initialInterviews);
+  const [interviews, setInterviews] = useState(initialInterviews);
+  const [holidays, setHolidays] = useState(initialHolidays);
   const [goals, setGoals] = useState(initialGoals);
   const [reviews] = useState(initialReviews);
   const [documents, setDocuments] = useState(initialDocuments);
@@ -94,7 +100,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: DemoData = {
-    employees, departments, leaveRequests, approvals, candidates, interviews, goals, reviews,
+    employees, departments, leaveRequests, approvals, candidates, interviews, holidays, goals, reviews,
     documents, events, shifts, notifications, settings,
     getEmployee, getDepartment, nameOf,
     addEmployee: (e) => setEmployees((l) => [e, ...l]),
@@ -128,6 +134,10 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     addEvent: (e) => setEvents((l) => [...l, e]),
     updateEvent: (e) => setEvents((l) => l.map((x) => (x.id === e.id ? e : x))),
     removeEvent: (id) => setEvents((l) => l.filter((x) => x.id !== id)),
+    upsertHoliday: (h) => setHolidays((l) => (l.some((x) => x.id === h.id) ? l.map((x) => (x.id === h.id ? h : x)) : [...l, h])),
+    removeHoliday: (id) => setHolidays((l) => l.filter((x) => x.id !== id)),
+    updateInterview: (i) => setInterviews((l) => l.map((x) => (x.id === i.id ? i : x))),
+    removeInterview: (id) => setInterviews((l) => l.filter((x) => x.id !== id)),
     upsertShift: (s) =>
       setShifts((l) => (l.some((x) => x.id === s.id) ? l.map((x) => (x.id === s.id ? s : x)) : [...l, s])),
     markAllNotificationsRead: () => setNotifications((l) => l.map((n) => ({ ...n, read: true }))),

@@ -5,8 +5,11 @@ import { addDays } from "@/shared/utils/day";
 import { seedWorkItems, type WorkItem, type WorkStatus } from "./data";
 import { addWorkComment, addWorkItem, updateWorkItem, usePersisted, type Comment } from "./store";
 
-/** The Add / Edit drawer: create on a day (optionally with a state), or edit an existing item. */
-export type DrawerState = { mode: "create"; created: string; status?: WorkStatus } | { mode: "edit"; id: string };
+/** The drawer: create on a day (optionally with a state), view an existing item read-only, or edit it. */
+export type DrawerState =
+  | { mode: "create"; created: string; status?: WorkStatus }
+  | { mode: "view"; id: string }
+  | { mode: "edit"; id: string };
 
 export const CURRENT_USER = { name: "Aarav Joshi", initials: "AJ" };
 
@@ -19,6 +22,8 @@ interface State {
   addComment: (id: string, text: string) => void;
   drawer: DrawerState | null;
   openCreate: (created?: string, status?: WorkStatus) => void;
+  /** Read-only summary first, with an Edit button (calendar clicks). */
+  openView: (id: string) => void;
   openEdit: (id: string) => void;
   closeDrawer: () => void;
 }
@@ -53,11 +58,12 @@ export function WorkItemsProvider({ children }: { children: ReactNode }) {
   );
   const addComment = useCallback((id: string, text: string) => addWorkComment(id, { author: CURRENT_USER.name, initials: CURRENT_USER.initials, text }), []);
   const openCreate = useCallback((created?: string, status?: WorkStatus) => setDrawer({ mode: "create", created: created ?? today, status }), [today]);
+  const openView = useCallback((id: string) => setDrawer({ mode: "view", id }), []);
   const openEdit = useCallback((id: string) => setDrawer({ mode: "edit", id }), []);
   const closeDrawer = useCallback(() => setDrawer(null), []);
   const value = useMemo(
-    () => ({ items, byId, commentsOf, addItem: addWorkItem, updateItem: updateWorkItem, addComment, drawer, openCreate, openEdit, closeDrawer }),
-    [items, byId, commentsOf, addComment, drawer, openCreate, openEdit, closeDrawer],
+    () => ({ items, byId, commentsOf, addItem: addWorkItem, updateItem: updateWorkItem, addComment, drawer, openCreate, openView, openEdit, closeDrawer }),
+    [items, byId, commentsOf, addComment, drawer, openCreate, openView, openEdit, closeDrawer],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -117,6 +117,8 @@ export function FileTable() {
       dataSource={rows}
       rowKey="id"
       noun="items"
+      fit="screen"
+      perPageKey={`documents-${layout}`}
       view={desktop && layout === "list" ? "auto" : "cards"}
       cardColumns={4}
       sortState={sort}

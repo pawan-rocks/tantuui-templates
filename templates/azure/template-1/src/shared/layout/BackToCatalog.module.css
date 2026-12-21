@@ -1,0 +1,26 @@
+/* Floating button, bottom-right: same spot as the "Back to TantuUI" button on the master page. */
+.fab {
+  position: fixed;
+  inset-block-end: var(--tui-spacing-6);
+  inset-inline-end: var(--tui-spacing-6);
+  z-index: var(--tui-z-sticky);
+  width: var(--tui-spacing-12);
+  height: var(--tui-spacing-12);
+  border-radius: var(--tui-radius-full);
+  box-shadow: var(--tui-shadow-lg);
+}
+.fab:hover {
+  box-shadow: var(--tui-shadow-xl);
+}
+
+/* Tooltip content shown in a Popover. */
+.tip {
+  display: block;
+  background: var(--tui-color-brand-black-900);
+  color: var(--tui-color-white);
+  border-radius: var(--tui-radius-md);
+  box-shadow: var(--tui-shadow-md);
+  padding: var(--tui-spacing-1_5) var(--tui-spacing-3);
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -45,6 +45,9 @@ jobs:
           test -f dist/index.html
           test -f dist/hrms/template-1/index.html
           test -f dist/azure/template-1/index.html
+          test -f dist/ecommerce/template-1/index.html
+          test -f dist/ecommerce/template-2/index.html
+          test -f dist/ecommerce/template-3/index.html
           test -f dist/downloads/hrms-template-1.zip
 
       - name: Configure AWS credentials

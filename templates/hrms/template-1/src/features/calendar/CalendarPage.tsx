@@ -1,15 +1,14 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Calendar, Switch, Text } from "@tantuui/react";
 import { PageHeader } from "../../components/common/PageHeader";
 import { DetailDrawer } from "../../components/common/Overlays";
 import { KeyValues } from "../../components/common/Forms";
 import { EmptyState } from "../../components/common/States";
-import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar-pro/react";
+import { TuiCalendar, type TuiCalendarEvent, type TuiCalendarUI } from "@tantuui/calendar-pro/react";
 import type { TuiEventColor } from "@tantuui/calendar-pro";
 import "@tantuui/calendar-pro/calendar.css";
 import { TODAY } from "../../data/data";
 import { useDemoData } from "../../app/providers/DemoData";
-import { useMediaQuery } from "../../lib/hooks";
 import { formatDate, formatShortDate, parseISO, toISO } from "../../lib/format";
 import type { CalendarEvent, EventCategory } from "../../types";
 
@@ -51,10 +50,18 @@ function addHour(time: string) {
 }
 export function CalendarPage() {
   const { events, addEvent, updateEvent, removeEvent } = useDemoData();
-  const isMobile = useMediaQuery("(max-width: 767px)");
   const [anchor, setAnchor] = useState(TODAY);
   const [hidden, setHidden] = useState<Set<EventCategory>>(new Set());
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
+  const calRef = useRef<TuiCalendarUI>(null);
+  /** "Coming up": open the calendar's own event popup (view, then Edit / Delete), on that event's date. */
+  const openFromList = (e: CalendarEvent) => {
+    setAnchor(e.date);
+    // Let the calendar move to the date first, so the popup opens next to the event
+    requestAnimationFrame(() => {
+      if (!calRef.current?.openEvent(e.id, parseISO(e.date))) setSelected(e); // not on the calendar (hidden category): read-only drawer
+    });
+  };
   const visible = events.filter((e) => !hidden.has(e.category));
   const calEvents = useMemo(() => visible.map(toCalEvent), [visible]);
   const anchorDate = useMemo(() => parseISO(anchor), [anchor]);
@@ -75,6 +82,7 @@ export function CalendarPage() {
           ))}
         </div>
         <TuiCalendar
+          ref={calRef}
           view="month"
           views={["month", "week", "agenda"]}
           date={anchorDate}
@@ -85,8 +93,8 @@ export function CalendarPage() {
           toolbar={{ left: "today prev,next title", right: "newEvent month,week,agenda" }}
           creatable
           editable
-          // Phones: tapping an event shows a read-only summary first (Edit / Delete / Close in its header), so a stray tap cannot start an edit.
-          eventFormMode={isMobile ? "view" : "edit"}
+          // Clicking an event shows a read-only summary first (Edit / Delete / Close in its header); Edit opens the form.
+          eventFormMode="view"
           onDateChange={(d) => setAnchor(toISO(d))}
           onEventCreate={(e) => addEvent(fromCalEvent(e, `ev-${Date.now()}`))}
           onEventUpdate={(e) => updateEvent(fromCalEvent(e))}
@@ -112,7 +120,7 @@ export function CalendarPage() {
           <div className="list">
             {upcoming.length === 0 && <EmptyState title="Nothing scheduled" icon="calendar" />}
             {upcoming.map((e) => (
-              <button key={e.id} type="button" className="list__item list__item--link" onClick={() => setSelected(e)}>
+              <button key={e.id} type="button" className="list__item list__item--link" onClick={() => openFromList(e)}>
                 <div className="list__main">
                   <Text as="span" size="sm" weight="medium">{e.title}</Text>
                   <Text as="span" size="xs" color="secondary">{formatShortDate(e.date)}{e.time ? `, ${e.time}` : ""}</Text>

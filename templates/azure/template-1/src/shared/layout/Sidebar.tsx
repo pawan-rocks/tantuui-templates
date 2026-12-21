@@ -22,8 +22,6 @@ const items = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  // Under the master app the base path is /<category>/<id>; standalone it is empty and the link is hidden.
-  const category = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").split("/").filter(Boolean)[0];
   const { collapsed, toggleCollapsed, mobileOpen, setMobileOpen } = useSidebar();
 
   // Mobile drawer: close on Escape and lock page scroll while open.
@@ -101,20 +99,6 @@ export function Sidebar() {
             );
           })}
         </nav>
-        {category && (
-          <div className="tui-mt-auto tui-pt-3 tui-border-t-1 tui-border-coal-200">
-            {/* Plain anchor: the master is a different app, so this is a full page load. */}
-            <a
-              href={`/${category}`}
-              aria-label={collapsed ? "Back to all templates" : undefined}
-              className={`${styles.item} tui-flex tui-items-center tui-gap-3 tui-px-3 tui-py-2 tui-rounded-md tui-text-sm tui-font-medium tui-no-underline tui-text-coal-700 tui-transition-colors tui-outline-none hover:tui-bg-indigo-50 hover:tui-text-indigo-700 focus-visible:tui-ring-2`}
-            >
-              <Icon name="arrow_back" size="2xl" />
-              <span className={styles.label}>Back to all templates</span>
-              <span className={styles.tip} aria-hidden="true">Back to all templates</span>
-            </a>
-          </div>
-        )}
       </aside>
     </>
   );

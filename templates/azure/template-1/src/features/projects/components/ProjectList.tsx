@@ -8,6 +8,7 @@ import { StatusTag as SharedStatusTag } from "@/shared/components/StatusTag";
 import { Progress } from "@/shared/components/Progress";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { Pagination } from "@/shared/components/Pagination";
+import { ResponsiveTable, pinTableColumns } from "@/shared/components/ResponsiveTable";
 import { AvatarStack } from "@/shared/components/AvatarStack";
 import { teamHref } from "@/shared/utils/links";
 import { priorities, priorityStyle, statuses, statusStyle, type Project } from "../data";
@@ -102,9 +103,10 @@ function buildColumns(visible: ColumnKey[]): TableColumn<Project>[] {
   ];
 }
 
-function ProjectCard({ p }: { p: Project }) {
+/** Card content; the list item around it comes from ResponsiveTable (cards view) or the grouped grid. */
+function ProjectCardBody({ p }: { p: Project }) {
   return (
-    <li className="tui-flex tui-flex-col tui-gap-3 tui-p-4 tui-rounded-xl tui-border-1 tui-border-coal-200 tui-bg-white">
+    <>
       <div className="tui-flex tui-items-start tui-justify-between tui-gap-2">
         <ProjectName p={p} />
         <RowActions p={p} />
@@ -121,10 +123,17 @@ function ProjectCard({ p }: { p: Project }) {
         <Team team={p.team} />
         <Text size="xs" color="secondary">Due {formatDate(p.deadline)}</Text>
       </div>
-    </li>
+    </>
   );
 }
 
+function ProjectCard({ p }: { p: Project }) {
+  return (
+    <li className="tui-flex tui-flex-col tui-gap-3 tui-p-4 tui-rounded-xl tui-border-1 tui-border-coal-200 tui-bg-white">
+      <ProjectCardBody p={p} />
+    </li>
+  );
+}
 
 function groupRows(rows: Project[], by: "status" | "priority") {
   const keys: string[] = by === "status" ? statuses : priorities;
@@ -137,6 +146,7 @@ export function ProjectList() {
   const desktop = useMediaQuery("(min-width: 768px)", true);
   const layout = desktop ? chosenLayout : "grid";
   const columns = useMemo(() => buildColumns(visibleColumns), [visibleColumns]);
+  const pinned = useMemo(() => pinTableColumns(columns, "48px"), [columns]);
   const sorted = useMemo(() => sortRows(filtered, sort), [filtered, sort]);
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -145,6 +155,35 @@ export function ProjectList() {
 
   if (!sorted.length) {
     return <EmptyState icon="search_off" title="No projects match these filters" hint="Change the filters or clear them to see all projects." />;
+  }
+
+  // One ungrouped list (table or cards): it fills the screen and sizes its pages to it,
+  // with a rows-per-page picker. Phones get the card list with fixed pages.
+  if (filters.groupBy === "none") {
+    return (
+      <ResponsiveTable
+        // A new filter or sort starts on page 1
+        key={`${JSON.stringify(filters)}|${sort?.columnKey}${sort?.order}`}
+        columns={columns}
+        dataSource={sorted}
+        rowKey="id"
+        noun="projects"
+        fit="screen"
+        perPageKey={`projects-${layout}`}
+        pageSize={PAGE_SIZE}
+        view={layout === "list" ? "auto" : "cards"}
+        cardColumns={3}
+        renderCard={(p) => <ProjectCardBody p={p} />}
+        sortState={sort}
+        onSortChange={setSort}
+        rowSelection={{
+          type: "checkbox",
+          selectedRowKeys: selected,
+          // ResponsiveTable merges this page's selection with the other pages
+          onChange: (keys) => setSelected(keys.map(String)),
+        }}
+      />
+    );
   }
 
   return (
@@ -159,13 +198,14 @@ export function ProjectList() {
           {layout === "list" ? (
             <div className="tui-overflow-x-auto">
               <Table
-                columns={columns}
+                columns={pinned}
                 dataSource={g.rows}
                 rowKey="id"
                 sortState={sort}
                 onSortChange={setSort}
                 rowSelection={{
                   type: "checkbox",
+                  fixed: true,
                   selectedRowKeys: selected,
                   onChange: (keys) => {
                     // Keep selections from other pages and groups

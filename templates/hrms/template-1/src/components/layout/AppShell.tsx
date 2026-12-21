@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Modal, ModalHeader } from "@tantuui/react";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
+import { BackToCatalog } from "./BackToCatalog";
 import { useMediaQuery } from "../../lib/hooks";
 
 /**
@@ -37,6 +38,7 @@ export function AppShell() {
       <main id="main" className="main">
         <Outlet />
       </main>
+      <BackToCatalog />
       {isMobile && (
         <Modal
           isOpen={drawerOpen}

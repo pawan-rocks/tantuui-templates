@@ -40,6 +40,33 @@ export const TEMPLATES: TemplateEntry[] = [
     port: 5202,
     framework: "next",
     stack: ["Next.js 16", "React 19", "TypeScript","TantuUI Token (Design System)", "TantuUI React", "TantuUI Calendar", "Highcharts", "Responsive Design"],
+  },
+  {
+    category: "ecommerce",
+    categoryName: "E-commerce",
+    id: "template-1",
+    name: "TantuStore",
+    description: "A complete e-commerce storefront with a purple light and dark theme. It covers home, categories, product listing and details, search, offers and deals, cart, wishlist, compare, a four step checkout with order confirmation, login, register, OTP and password reset, a customer account with orders, tracking, returns and refunds, information pages and system states. Tables turn into cards on mobile and every page runs on mock data.",
+    port: 5203,
+    stack: ["React 19", "TypeScript", "Vite", "React Router", "SCSS", "TantuUI Token (Design System)", "TantuUI React", "Light & Dark Theme", "Responsive Design"],
+  },
+  {
+    category: "ecommerce",
+    categoryName: "E-commerce",
+    id: "template-2",
+    name: "TantuStore Classic",
+    description: "A fashion and lifestyle storefront with a purple light and dark theme. It covers a home page with hero carousel and shop by category, category listing with filters and sort, product details with colour and size selection and reviews, cart with coupons, a four step checkout, order confirmation and a customer account with orders, wishlist, addresses and profile. A bottom tab bar replaces the header navigation on mobile.",
+    port: 5204,
+    stack: ["React 19", "TypeScript", "Vite", "React Router", "SCSS", "TantuUI Token (Design System)", "TantuUI React", "Light & Dark Theme", "Responsive Design"],
+  },
+  {
+    category: "ecommerce",
+    categoryName: "E-commerce",
+    id: "template-3",
+    name: "TantuMarket",
+    description: "A multi-category marketplace with a blue light and dark theme. It has a mega menu, flash deals with a countdown, electronics listing with brand, price and rating filters and grid or list view, product details with specifications, pincode check and EMI, cart, a three step checkout, order tracking with a timeline, and an account with orders, returns and refunds, addresses, payment methods and settings.",
+    port: 5205,
+    stack: ["React 19", "TypeScript", "Vite", "React Router", "SCSS", "TantuUI Token (Design System)", "TantuUI React", "Light & Dark Theme", "Responsive Design"],
   }
 ];
 

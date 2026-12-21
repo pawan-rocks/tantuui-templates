@@ -36,3 +36,16 @@
 /* Month: the weeks share the height equally, so all six rows fit without scrolling */
 .tc-cal:not(.tc-week) .tcal-month { overflow: hidden; }
 .tc-cal:not(.tc-week) .tcal-month__week { flex: 1 1 0; min-height: 5.25rem; }
+
+/* Task list drawer: the list fills the drawer body height (desktop) so the page size can follow the screen. */
+.tui-modal__body:has(> .tc-list) { display: flex; flex-direction: column; }
+@media (min-width: 768px) { .tc-list { flex: 1 1 auto; min-height: 0; } }
+
+/* Cells: top-aligned, and the short cells are one title line tall so the type icon, status pill and
+   edit button centre on the task title line. Short columns never wrap; the task column truncates. */
+.tc-line { display: flex; align-items: center; height: calc(var(--tui-font-size-sm) * var(--tui-leading-normal)); }
+.tc-line__icon { display: inline-flex; align-items: center; }
+.tc-nowrap { white-space: nowrap; }
+/* The task column takes what the fixed columns leave (about 45rem), so the table never scrolls sideways. */
+.tc-list { container-type: inline-size; }
+.tc-task { min-width: 0; max-width: min(18rem, max(7rem, 100cqw - 45rem)); }

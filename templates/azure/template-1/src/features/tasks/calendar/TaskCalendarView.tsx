@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { useRouter } from "next/navigation";
 import { TuiCalendar, type TuiCalendarEvent } from "@tantuui/calendar-pro/react";
 import { escapeHtml } from "@tantuui/calendar-pro/dom";
 import "@tantuui/calendar-pro/calendar.css";
@@ -10,7 +9,6 @@ import { Icon } from "@/shared/components/Icon";
 import { useToday } from "@/shared/hooks/useToday";
 import { avatarTone } from "@/shared/utils/avatarTone";
 import { addDays, formatDayLong, fromIso, toIso, weekStart } from "@/shared/utils/day";
-import { detailsHref } from "../work/board";
 import { TaskListDrawer } from "../work/TaskListDrawer";
 import { assigneeName, statusColor, workStatuses, type WorkItem, type WorkStatus } from "../work/data";
 import { useWorkItems } from "../work/WorkItemsContext";
@@ -88,8 +86,7 @@ interface ListState {
  */
 export function TaskCalendarView() {
   const today = useToday();
-  const router = useRouter();
-  const { items, openCreate } = useWorkItems();
+  const { items, openCreate, openView } = useWorkItems();
   const [mode, setMode] = useState<Mode>("month");
   const [date, setDate] = useState<Date | null>(null);
   const [list, setList] = useState<ListState | null>(null);
@@ -258,7 +255,7 @@ export function TaskCalendarView() {
               }}
               onEventClick={(occ) => {
                 const m = occ.event.meta;
-                if (m?.kind === "task") router.push(detailsHref(m.id));
+                if (m?.kind === "task") openView(m.id);
                 else if (m?.kind === "more") openDay(m.day);
                 return false;
               }}

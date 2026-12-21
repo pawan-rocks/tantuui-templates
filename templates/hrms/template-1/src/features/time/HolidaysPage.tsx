@@ -5,7 +5,8 @@ import { FilterSelect } from "../../components/common/FilterToolbar";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { DataTable, type DataColumn } from "../../components/data-display/DataTable";
 import { EventCalendar, type TuiCalendarEvent } from "../../components/data-display/EventCalendar";
-import { holidayRegions, holidays } from "../../data/data";
+import { holidayRegions } from "../../data/data";
+import { useDemoData } from "../../app/providers/DemoData";
 import { addDays, formatWeekdayDate, parseISO } from "../../lib/format";
 import type { Holiday } from "../../types";
 
@@ -15,13 +16,27 @@ const TYPES = {
   Optional: { label: "Optional", color: "warning" },
 } as const;
 
+const isType = (t: unknown): t is Holiday["type"] => typeof t === "string" && t in TYPES;
+
+/** Calendar event (from the event form) -> holiday. Region is the event's location. */
+function toHoliday(e: TuiCalendarEvent, previous?: Holiday): Holiday {
+  return {
+    id: previous?.id ?? e.id ?? `hol-${Date.now()}`,
+    name: e.title || previous?.name || "Holiday",
+    date: e.start.slice(0, 10),
+    type: isType(e.type) ? e.type : previous?.type ?? "Company",
+    region: e.location?.trim() || previous?.region || "All regions",
+  };
+}
+
 export function HolidaysPage() {
+  const { holidays, upsertHoliday, removeHoliday } = useDemoData();
   const [view, setView] = useState<"month" | "list">("month");
   const [region, setRegion] = useState("");
 
   const filtered = useMemo(
     () => holidays.filter((h) => !region || h.region === region || h.region === "All regions").sort((a, b) => a.date.localeCompare(b.date)),
-    [region],
+    [region, holidays],
   );
   const events = useMemo<TuiCalendarEvent[]>(
     () => filtered.map((h) => ({ id: h.id, title: h.name, type: h.type, description: `${h.type} holiday`, location: h.region, allDay: true, start: h.date, end: addDays(h.date, 1) })),
@@ -47,7 +62,14 @@ export function HolidaysPage() {
           <FilterToolbarInline region={region} setRegion={setRegion} />
         </div>
         {view === "month" ? (
-          <EventCalendar events={events} eventTypes={TYPES} views={["month", "agenda"]} />
+          <EventCalendar
+            events={events}
+            eventTypes={TYPES}
+            views={["month", "agenda"]}
+            onEventCreate={(e) => upsertHoliday(toHoliday({ ...e, id: `hol-${Date.now()}` }))}
+            onEventUpdate={(e) => upsertHoliday(toHoliday(e, holidays.find((h) => h.id === e.id)))}
+            onEventDelete={(e) => removeHoliday(e.id)}
+          />
         ) : (
           <DataTable<Holiday> columns={columns} rows={filtered} rowKey="id" noun="holidays" pageSize={12} emptyTitle="No holidays for this region" />
         )}

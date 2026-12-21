@@ -145,6 +145,8 @@ export function InvitationsTab() {
         dataSource={invitations}
         rowKey="id"
         noun="invitations"
+        fit="screen"
+        perPageKey="team-invitations"
         renderCard={(i) => {
           const e = expiry(i, today);
           return (

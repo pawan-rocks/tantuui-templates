@@ -1,9 +1,13 @@
 "use client";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { Button, DatePicker, Dropdown, FormField, Input, Text, Textarea } from "@/shared/ui";
 import { ResponsiveDrawer } from "@/shared/components/ResponsiveDrawer";
 import { addDays, fromIso, toIso } from "@/shared/utils/day";
+import { Icon } from "@/shared/components/Icon";
 import { useWorkItems } from "./WorkItemsContext";
+import { WorkItemSummary } from "./WorkItemSummary";
+import { detailsHref } from "./board";
 import {
   activityOptions, areaOptions, assigneeOptions, detailsLabel, isParentType, iterationOptions, priorityOptions,
   severityOptions, showSeverity, sprintOf, workItemTypeOptions, workItemTypes, workStatusOptions,
@@ -17,24 +21,38 @@ const FORM_ID = "add-work-item-form";
  * New Work Item. A right drawer on desktop, a bottom sheet on phones.
  */
 export function WorkItemDrawer() {
-  const { drawer, byId, closeDrawer } = useWorkItems();
-  const editing = drawer?.mode === "edit" ? byId(drawer.id) : undefined;
-  const open = drawer !== null && (drawer.mode === "create" || !!editing);
+  const { drawer, byId, closeDrawer, openEdit } = useWorkItems();
+  const current = drawer && drawer.mode !== "create" ? byId(drawer.id) : undefined;
+  const viewing = drawer?.mode === "view" ? current : undefined;
+  const editing = drawer?.mode === "edit" ? current : undefined;
+  const open = drawer !== null && (drawer.mode === "create" || !!current);
+  const t = current ? workItemTypes[current.type] : undefined;
   return (
     <ResponsiveDrawer
       isOpen={open}
       onClose={closeDrawer}
-      title={editing ? `Edit ${editing.id}` : "New work item"}
-      subtitle={editing ? editing.title : "Shown on the calendar by its creation date"}
+      title={viewing ? viewing.title : editing ? `Edit ${editing.id}` : "New work item"}
+      subtitle={viewing ? `${viewing.id} · ${t?.label}` : editing ? editing.title : "Shown on the calendar by its creation date"}
       width="720px"
       footer={
-        <>
-          <Button variant="outline" size="md" onClick={closeDrawer}>Cancel</Button>
-          <Button intent="indigo" size="md" type="submit" form={FORM_ID}>{editing ? "Save" : "Create"}</Button>
-        </>
+        viewing ? (
+          <>
+            <span className="tui-mr-auto">
+              <Link href={detailsHref(viewing.id)} onClick={closeDrawer} className="tui-text-sm tui-text-indigo-700">Open full page</Link>
+            </span>
+            <Button variant="outline" size="md" onClick={closeDrawer}>Close</Button>
+            <Button intent="indigo" size="md" leadingIcon={<Icon name="edit" />} onClick={() => openEdit(viewing.id)}>Edit</Button>
+          </>
+        ) : (
+          <>
+            <Button variant="outline" size="md" onClick={closeDrawer}>Cancel</Button>
+            <Button intent="indigo" size="md" type="submit" form={FORM_ID}>{editing ? "Save" : "Create"}</Button>
+          </>
+        )
       }
     >
       {/* Keyed so each open starts from the right values */}
+      {open && viewing && <WorkItemSummary item={viewing} />}
       {open && drawer.mode === "create" && <Form key={`new-${drawer.created}-${drawer.status ?? ""}`} created={drawer.created} presetStatus={drawer.status} />}
       {open && editing && <Form key={editing.id} created={editing.created} item={editing} />}
     </ResponsiveDrawer>

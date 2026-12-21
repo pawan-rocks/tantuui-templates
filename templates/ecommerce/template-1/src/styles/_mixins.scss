@@ -1,0 +1,24 @@
+// CSS variables cannot be used inside @media, so breakpoints mirror --tui-screen-md (768px) and --tui-screen-lg (1024px).
+$md: 768px;
+$lg: 1024px;
+
+@mixin up($bp) { @media (min-width: $bp) { @content; } }
+@mixin down($bp) { @media (max-width: $bp - 1px) { @content; } }
+
+@mixin card {
+  background: var(--ts-background);
+  border: var(--tui-border-width-1) solid var(--ts-border);
+  border-radius: var(--tui-radius-xl);
+}
+
+@mixin focus-ring {
+  outline: var(--tui-border-width-2) solid var(--ts-primary);
+  outline-offset: var(--tui-spacing-0_5);
+}
+
+@mixin truncate-lines($n) {
+  display: -webkit-box;
+  -webkit-line-clamp: $n;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

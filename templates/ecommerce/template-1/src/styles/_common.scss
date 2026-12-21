@@ -1,0 +1,53 @@
+@use "mixins" as *;
+
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: var(--tui-spacing-2); font-size: var(--tui-font-size-sm); color: var(--ts-text-muted); &__item { display: inline-flex; align-items: center; gap: var(--tui-spacing-2); } a { color: var(--ts-text-muted); &:hover { color: var(--ts-primary); } } }
+.page-header { display: flex; flex-direction: column; gap: var(--tui-spacing-2); &__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--tui-spacing-3); } &__actions { display: flex; gap: var(--tui-spacing-2); flex-wrap: wrap; align-items: center; } }
+.section-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--tui-spacing-4); &__link { font-weight: var(--tui-font-weight-semibold); font-size: var(--tui-font-size-sm); } }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--tui-spacing-3); padding: var(--tui-spacing-12) var(--tui-spacing-4);
+  &__icon { display: grid; place-items: center; width: var(--tui-spacing-20); height: var(--tui-spacing-20); border-radius: var(--tui-radius-full); background: var(--ts-primary-soft); color: var(--ts-primary); }
+  &--danger &__icon { background: var(--ts-danger-soft); color: var(--ts-danger); }
+  p { max-width: calc(var(--tui-spacing-96) - var(--tui-spacing-8)); } &__action { margin-top: var(--tui-spacing-2); } }
+
+.tabs { &__list { display: flex; gap: var(--tui-spacing-1); border-bottom: var(--tui-border-width-1) solid var(--ts-border); overflow-x: auto; }
+  &__tab { padding: var(--tui-spacing-3) var(--tui-spacing-4); border: 0; background: none; color: var(--ts-text-muted); font: inherit; font-weight: var(--tui-font-weight-semibold); cursor: pointer; border-bottom: var(--tui-border-width-2) solid transparent; margin-bottom: calc(-1 * var(--tui-border-width-1)); white-space: nowrap;
+    &.is-active { color: var(--ts-primary); border-bottom-color: var(--ts-primary); } &:hover { color: var(--ts-primary); } }
+  &__panel { padding-block: var(--tui-spacing-5); } }
+
+.qty { display: inline-flex; align-items: center; gap: var(--tui-spacing-2); &__value { min-width: var(--tui-spacing-8); text-align: center; font-weight: var(--tui-font-weight-semibold); } }
+.pagination { display: flex; flex-wrap: wrap; gap: var(--tui-spacing-2); justify-content: center; align-items: center; &__gap { color: var(--ts-text-muted); } }
+
+// Table on desktop, cards on mobile.
+.rtable { &__table { width: 100%; border-collapse: collapse; @include card; overflow: hidden; display: none; @include up($md) { display: table; }
+    th, td { padding: var(--tui-spacing-3) var(--tui-spacing-4); text-align: left; border-bottom: var(--tui-border-width-1) solid var(--ts-border); font-size: var(--tui-font-size-sm); vertical-align: middle; }
+    thead th { background: var(--ts-surface); color: var(--ts-text-muted); font-weight: var(--tui-font-weight-semibold); }
+    tbody tr:last-child > * { border-bottom: 0; } .is-end { text-align: right; } }
+  &__cards { display: flex; flex-direction: column; gap: var(--tui-spacing-3); @include up($md) { display: none; } }
+  &__card { @include card; padding: var(--tui-spacing-4); display: flex; flex-direction: column; gap: var(--tui-spacing-3); dl { margin: 0; display: flex; flex-direction: column; gap: var(--tui-spacing-2); } }
+  &__card-title { font-weight: var(--tui-font-weight-bold); }
+  &__card-row { display: flex; justify-content: space-between; align-items: center; gap: var(--tui-spacing-3); font-size: var(--tui-font-size-sm); dt { color: var(--ts-text-muted); } dd { margin: 0; text-align: right; } } }
+.compare-table { th[scope="row"] { color: var(--ts-text-muted); font-weight: var(--tui-font-weight-semibold); background: var(--ts-surface); } &__product { display: flex; align-items: center; gap: var(--tui-spacing-3); color: var(--ts-text); font-weight: var(--tui-font-weight-semibold); } }
+
+.timeline { display: flex; flex-direction: column; margin-top: var(--tui-spacing-4);
+  &__step { position: relative; display: flex; gap: var(--tui-spacing-4); padding-bottom: var(--tui-spacing-6);
+    &:last-child { padding-bottom: 0; }
+    &:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--tui-spacing-3) - var(--tui-border-width-1)); top: var(--tui-spacing-6); bottom: 0; border-left: var(--tui-border-width-2) solid var(--ts-border); }
+    &.is-done:not(:last-child)::before { border-color: var(--ts-success); } }
+  &__dot { flex: none; display: grid; place-items: center; width: var(--tui-spacing-6); height: var(--tui-spacing-6); border-radius: var(--tui-radius-full); border: var(--tui-border-width-2) solid var(--ts-border); background: var(--ts-background); color: var(--ts-on-primary);
+    .is-done & { background: var(--ts-success); border-color: var(--ts-success); }
+    .is-current & { background: var(--ts-primary); border-color: var(--ts-primary); } }
+  &__label { font-weight: var(--tui-font-weight-semibold); .is-todo & { color: var(--ts-text-muted); } }
+  &__meta { color: var(--ts-text-muted); font-size: var(--tui-font-size-sm); } }
+.eta { display: flex; gap: var(--tui-spacing-2); align-items: center; color: var(--ts-primary); font-weight: var(--tui-font-weight-medium); }
+.track-form { flex-direction: row; gap: var(--tui-spacing-3); > :first-child { flex: 1; } }
+
+// Floating "back to all templates" button, same spot and look as in the other templates.
+.back-fab {
+  position: fixed; inset-block-end: var(--tui-spacing-6); inset-inline-end: var(--tui-spacing-6); z-index: var(--tui-z-sticky);
+  width: var(--tui-spacing-12); height: var(--tui-spacing-12); border-radius: var(--tui-radius-full); box-shadow: var(--tui-shadow-lg);
+  &:hover { box-shadow: var(--tui-shadow-xl); }
+}
+.tip-popover {
+  display: block; background: var(--tui-color-brand-black-900); color: var(--tui-color-white); border-radius: var(--tui-radius-md);
+  box-shadow: var(--tui-shadow-md); padding: var(--tui-spacing-1_5) var(--tui-spacing-3); white-space: nowrap; pointer-events: none;
+}

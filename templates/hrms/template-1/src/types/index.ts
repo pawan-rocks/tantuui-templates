@@ -3,7 +3,7 @@ export type IconName =
   | "payroll" | "recruitment" | "performance" | "documents" | "calendar" | "reports" | "settings"
   | "search" | "bell" | "help" | "plus" | "chevronDown" | "chevronRight" | "chevronLeft" | "menu"
   | "close" | "more" | "download" | "upload" | "eye" | "eyeOff" | "check" | "edit" | "mail" | "phone"
-  | "pin" | "briefcase" | "arrowRight" | "trend" | "panel" | "user" | "logout" | "clock" | "sun" | "moon" | "palette" | "monitor";
+  | "pin" | "briefcase" | "arrowRight" | "arrowLeft" | "trend" | "panel" | "user" | "logout" | "clock" | "sun" | "moon" | "palette" | "monitor";
 
 export interface CurrentUser {
   id: string;

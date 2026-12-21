@@ -157,6 +157,8 @@ export function MembersTab() {
         dataSource={rows}
         rowKey="id"
         noun="members"
+        fit="screen"
+        perPageKey={`team-members-${layout}`}
         view={desktop && layout === "list" ? "auto" : "cards"}
         cardColumns={3}
         sortState={sort}

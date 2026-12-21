@@ -1,0 +1,32 @@
+/* Fit mode: the box has a fixed height (set inline for "screen", from the parent for "parent").
+   The table scrolls inside it under a sticky header when rows don't fit; the pager sits at the bottom. */
+.fit {
+  min-height: 0;
+}
+.fill {
+  flex: 1 1 auto;
+}
+.scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.wrapper {
+  min-height: 0;
+  overflow: auto;
+}
+/* Cards: the grid scrolls inside the box when a fixed page size is taller than the space. */
+.cards {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.pager {
+  margin-top: auto;
+}
+.pagerScreen {
+  /* A full-screen table puts the pager in the bottom-right corner, where the floating
+     "back to all templates" button sits; that button sets this variable while it is shown. */
+  padding-inline-end: var(--catalog-fab-space, 0px);
+}
